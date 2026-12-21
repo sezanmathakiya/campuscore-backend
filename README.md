@@ -1,4 +1,4 @@
-﻿# StudyMate 2.0 Backend
+# StudyMate 2.0 Backend
 
 A REST API for student study and task management.
 
@@ -105,7 +105,3 @@ Before production deployment, review:
 
 Never publish database passwords, JWT secrets,
 Supabase secret keys or SMTP credentials.
-
-## License
-
-Private project. No public license granted.
