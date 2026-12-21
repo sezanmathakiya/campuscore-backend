@@ -1,0 +1,52 @@
+﻿import {
+    corsMiddleware,
+    apiLimiter,
+    authLimiter,
+    uploadLimiter
+} from "./middleware/security.middleware.js";
+import {
+    notFound,
+    globalErrorHandler
+} from "./middleware/error.middleware.js";
+import fileRoutes from "./routes/file.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
+import taskRoutes from "./routes/task.routes.js";
+import subjectRoutes from "./routes/subject.routes.js";
+import loginRoutes from "./routes/login.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import express from "express";
+import helmet from "helmet";
+
+export const app = express();
+
+app.disable("x-powered-by");
+app.use(corsMiddleware);
+app.use("/api", apiLimiter);
+app.use("/api/auth", authLimiter);
+app.use("/api/files", uploadLimiter);
+
+app.use(helmet());
+app.use(express.json({ limit: "100kb" }));
+
+// This endpoint checks the HTTP server only. PostgreSQL comes next.
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", service: "StudyMate API" });
+});
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api/auth", loginRoutes);
+
+app.use("/api/subjects", subjectRoutes);
+
+app.use("/api/tasks", taskRoutes);
+
+
+app.use("/api/dashboard", dashboardRoutes);
+
+
+app.use("/api", fileRoutes);
+
+
+app.use(notFound);
+app.use(globalErrorHandler);
