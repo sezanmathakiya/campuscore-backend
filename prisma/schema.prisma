@@ -295,3 +295,24 @@ model study_materials {
  file_id String @db.Uuid
  @@unique([class_id,file_id])
 }
+
+model exams {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ class_id String @db.Uuid
+ title String
+ kind String
+ starts_at DateTime @db.Timestamptz(6)
+ ends_at DateTime @db.Timestamptz(6)
+ max_marks Int
+ pass_marks Int
+ published_at DateTime? @db.Timestamptz(6)
+ @@unique([id,class_id])
+ @@unique([class_id,title,kind])
+}
+model exam_marks {
+ exam_id String @db.Uuid
+ class_id String @db.Uuid
+ student_id String @db.Uuid
+ marks Int
+ @@id([exam_id,student_id])
+}

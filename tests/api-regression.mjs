@@ -249,6 +249,22 @@ try {
     await api("PATCH", gradePath, 200, adminToken, {marks:19,feedback:"OK"});
     assert.equal((await api("GET", submissionPath, 200, ta)).items[0].marks,19);
 
+    const examBody = {class_id:cls.id,title:"Internal SQL",kind:"internal",starts_at:new Date(Date.now()-7200000).toISOString(),ends_at:new Date(Date.now()-3600000).toISOString(),max_marks:50,pass_marks:25};
+    await api("POST", "/api/exams", 403, ta, examBody);
+    await api("POST", "/api/exams", 400, adminToken, {...examBody,pass_marks:51});
+    const exam = (await api("POST", "/api/exams", 201, adminToken, examBody)).item;
+    await api("POST", "/api/exams", 409, adminToken, {...examBody,title:"Conflict"});
+    const ep = `/api/exams/${exam.id}`;
+    await api("GET", `${ep}/results`, 404, ta);
+    await api("POST", `${ep}/publish`, 409, adminToken);
+    await api("PUT", `${ep}/marks`, 403, ta, {student_id:a.id,marks:30});
+    await api("PUT", `${ep}/marks`, 400, adminToken, {student_id:a.id,marks:51});
+    await api("PUT", `${ep}/marks`, 200, adminToken, {student_id:a.id,marks:30});
+    await api("POST", `${ep}/publish`, 200, adminToken);
+    assert.equal((await api("GET", `${ep}/results`, 200, ta)).items[0].result,"pass");
+    await api("GET", `${ep}/results`, 404, tb);
+    await api("PUT", `${ep}/marks`, 409, adminToken, {student_id:a.id,marks:20});
+
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
 
