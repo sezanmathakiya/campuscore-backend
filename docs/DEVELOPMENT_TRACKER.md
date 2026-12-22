@@ -1,233 +1,103 @@
-
 # CampusCore Development Tracker
 
-## Phase 0 - Project Foundation
+Version: 1.0.0
+Verification date: 2026-12-22
+Verified backend commit: 7091a0c
+Architecture: Single-college modular monolith
+Status: Core backend implemented; release preparation ongoing.
 
-- [x] Existing backend structural audit
-- [x] Git backup tag
-- [x] Push backup tag to GitHub
-- [x] Create development branch
-- [x] Push development branch
-- [x] Rename project metadata
-- [x] Update package lock
-- [x] Verify TypeScript build
-- [ ] Finalize requirements documentation
-- [ ] Finalize development tracker
-- [x] Review existing database schema
-- [x] Establish database migration baseline
-- [ ] Verify existing runtime functionality
+## Core Backend Modules
 
-## Phase 1 - Authentication and RBAC
+- [x] Phase 1 - Project foundation
+- [x] Phase 2 - Authentication and RBAC
+- [x] Phase 3 - Academic structure
+- [x] Phase 4 - Student, faculty and class allocation
+- [x] Phase 5 - Core attendance management
+- [x] Phase 6 - Timetable management
+- [x] Phase 7 - Assignments and study material
+- [x] Phase 8 - Examinations and results
+- [x] Phase 9 - Leave and academic requests
+- [x] Phase 10 - Notices and notifications
+- [x] Phase 11 - ERP dashboards
 
-- [ ] Role management
-- [ ] Admin-controlled account creation
-- [ ] Authentication upgrade
-- [ ] Authorization middleware
-- [ ] Resource-level permissions
-- [ ] Automated tests
+Checked modules indicate core implementation, not exhaustive testing.
 
-## Phase 2 - Academic Management
+## Phase 12 - Advanced Backend
 
-- [ ] Departments
-- [ ] Courses
-- [ ] Academic years
-- [ ] Semesters
-- [ ] Divisions
-- [ ] Subjects
-- [ ] Faculty-subject allocation
-- [ ] Automated tests
+- [x] Lecture rescheduling
+- [x] Recurring lecture scheduling
+- [x] Assignment file submissions
+- [x] Advanced examination results and corrections
+- [x] Academic request attachments
+- [x] Academic notification queue and mock delivery
+- [x] Security and database integrity improvements
+- [x] Swagger and OpenAPI documentation
+- [x] Automatic GitHub CI
+- [ ] Dedicated cloud integration workflow execution
+- [ ] Continuous deployment
 
-## Phase 3 - Student and Faculty Management
+## Phase 13 - Final Backend Verification
 
-- [ ] Student registration
-- [ ] Enrollment management
-- [ ] Student profiles
-- [ ] Faculty registration
-- [ ] Faculty profiles
-- [ ] Class allocation
-- [ ] Search and filtering
-- [ ] Automated tests
-
-## Phase 4 - Attendance and Timetable
-
-- [ ] Lecture-wise attendance
-- [ ] Attendance calculations
-- [ ] Low attendance alerts
-- [ ] Attendance reports
-- [ ] Daily and weekly timetable
-- [ ] Scheduling conflict detection
-- [ ] Automated tests
-
-## Phase 5 - Assignments and Study Material
-
-- [ ] Assignment creation
-- [ ] Assignment submission
-- [ ] Deadline tracking
-- [ ] Assignment grading
-- [ ] Study material upload
-- [ ] Secure file access
-- [ ] Preserve personal tasks
-- [ ] Automated tests
-
-## Phase 6 - Examination and Results
-
-- [ ] Examination management
-- [ ] Examination timetable
-- [ ] Marks entry
-- [ ] Result calculation
-- [ ] Result publishing
-- [ ] Result history
-- [ ] Automated tests
-
-## Phase 7 - Fees Management
-
-- [ ] Fee structure
-- [ ] Payment records
-- [ ] Pending fees
-- [ ] Fee receipts
-- [ ] Email reminders
-- [ ] Automated tests
-
-## Phase 8 - Notices and Notifications
-
-- [ ] College notices
-- [ ] Department notices
-- [ ] Exam notifications
-- [ ] Assignment reminders
-- [ ] Email integration
-- [ ] Automated tests
-
-## Phase 9 - Dashboard and Analytics
-
-- [ ] Admin dashboard
-- [ ] Faculty dashboard
-- [ ] Student dashboard
-- [ ] Attendance analytics
-- [ ] Academic analytics
-- [ ] Fees analytics
-- [ ] Automated tests
-
-## Phase 10 - Security and Testing
-
-- [ ] Audit logs
-- [ ] Authorization testing
-- [ ] Integration testing
-- [ ] Reusable regression test suite
-- [x] Dependency security audit
-- [ ] Performance testing
-
-## Phase 11 - Documentation and Deployment
-
-- [ ] Swagger documentation
-- [ ] GitHub Actions CI/CD
-- [ ] Environment configuration
-- [ ] Production README
-- [ ] Database deployment
-- [ ] Backend deployment
-- [ ] Production smoke tests
-
-## Known Issues
-
-### SEC-001 - Vulnerable mysql2 Dependency
-
-- Severity: High
-- Source: Prisma transitive dependency
-- Advisory: GHSA-f763-mv98-7rv9
-- Database used by CampusCore: PostgreSQL
-- Status: Resolved; mysql2 3.27.0 override and npm audits passed.
-- Decision: Do not force downgrade Prisma.
-- Action: Monitor future dependency updates.
-
-### TEST-001 - Regression Test Reproducibility
-
-- Previous reported result: 123 assertions passed
-- Status: Pending independent verification
-- Action: Restore or implement reusable automated tests.
-
-### GIT-001 - Untracked Files
-
-- Status: Pending inspection
-- Action: Do not commit or delete unknown files.
-
-## Frontend Development
-
-- [ ] Start only after backend completion.
-
-## Foundation Verification Update
-
-- [x] CampusCore repository conversion
-- [x] PostgreSQL backup and restore rehearsal
-- [x] Live CampusCore database schema conversion
-- [x] Prisma migration baseline
-- [x] Private CampusCore storage configuration
-- [x] Storage SDK smoke tests
-- [x] mysql2 security override
-- [x] Production and full npm security audits
-- [x] 13 automated foundation configuration tests
+- [x] Source and Git inspection
+- [x] All 14 database migrations applied locally
+- [x] Prisma client generation
+- [x] TypeScript typecheck
 - [x] Production build
-- [x] Database connection verification
-- [ ] Review skills-lock.json
-- [ ] Full API regression and integration tests
-- [ ] Remove unused legacy storage bucket
-- [ ] Archive old project directory
-- [ ] Merge verified foundation into main
+- [x] 13 foundation tests passed
+- [x] 248 API regression checks passed
+- [x] npm audit reported zero vulnerabilities
+- [x] Environment configuration verification
+- [x] Requirements review
+- [x] Documentation update
+- [ ] Temporary Supabase storage inventory and cleanup
+- [ ] Local regression database cleanup
+- [ ] Backend release tag and source backup
 
-## Foundation verification - 2026-12-22
+## API Documentation
 
-- 74 API regression checks passed.
-- 13 foundation tests passed.
-- TypeScript build and typecheck passed.
-- npm audit reported zero vulnerabilities.
-- Regression database isolated on localhost.
-- SMTP reminder behavior tested using a mock sender.
-- Private storage upload, signed download and deletion verified.
-- Temporary regression storage files cleaned up.
-- Legacy storage bucket removal verified.
-- Old backend folder archival checked.
-- Local skills metadata preserved and ignored.
-- College ERP business modules remain pending.
+- 93 documented API operations
+- 67 documented OpenAPI paths
+- OpenAPI 3.0.3
+- Interactive Swagger UI
+- Disabled by default
 
-## Phase 1 - RBAC Development Checkpoint
+## Remaining Verification and Improvements
 
-- Admin-controlled registration implemented.
-- Public registration blocked.
-- Account activation and deactivation implemented.
-- Password changes and JWT invalidation verified.
-- Account security migration tested locally.
-- 87 API regression checks passed.
-- 13 foundation tests passed.
-- TypeScript build and typecheck passed.
-- npm audit reported zero vulnerabilities.
-- Production admin bootstrap remains pending.
-- Complete faculty permission testing remains pending.
-- Live database migration remains pending.
+- [ ] Persistent configurable attendance threshold
+- [ ] Attendance correction workflow
+- [ ] Comprehensive audit logging
+- [ ] Expanded faculty and study material test coverage
+- [ ] Actual SMTP email delivery verification
+- [ ] Authenticated Swagger browser testing
+- [ ] Performance and load testing
+- [ ] Dedicated cloud integration testing
+- [ ] Production backup restoration verification
+- [ ] Production admin bootstrap
+- [ ] Production database migrations
+- [ ] Backend deployment and smoke testing
 
-## Phase 2-4 - Academic Core Initial Checkpoint
+## Scope Decisions
 
-- Eight academic and profile tables added.
-- Academic API routes implemented.
-- Three database migrations verified locally.
-- Prisma validation and generation passed.
-- TypeScript typecheck and build passed.
-- 87 existing API regression checks passed.
-- 13 foundation tests passed.
-- npm audit reported zero vulnerabilities.
-- Dedicated academic API tests remain pending.
-- Faculty subject allocation remains pending.
-- Student class enrollment remains pending.
-- Profile updates and relationship verification remain pending.
-- Live database unchanged.
+- Fees management removed from approved scope.
+- Leave and academic request management replaces fees.
+- Existing Supabase project retained.
+- Separate Supabase test project deferred.
+- Local PostgreSQL used for regression database isolation.
+- Temporary test files use existing private storage.
+- Academic email delivery and Swagger disabled by default.
+- Production database migrations not executed in final regression.
 
-## Phase 2-4 - Academic Allocation Checkpoint
+## Frontend Roadmap
 
-- Faculty subject allocation code added.
-- Student class enrollment code added.
-- Student and faculty profile update code added.
-- Existing classes and enrollments tables reused.
-- Four database migrations passed locally.
-- TypeScript typecheck and build passed.
-- 87 existing API regression checks passed.
-- 13 foundation tests passed.
-- npm audit reported zero vulnerabilities.
-- Dedicated academic integration tests pending.
-- Live database unchanged.
+- [ ] Phase 14 - UI/UX and frontend foundation
+- [ ] Phase 15 - Admin portal
+- [ ] Phase 16 - Faculty portal
+- [ ] Phase 17 - Student portal
+- [ ] Phase 18 - Frontend and backend integration
+- [ ] Phase 19 - End-to-end system testing
+- [ ] Phase 20 - Production deployment
+
+## Release Status
+
+Core backend regression verified.
+Production readiness is not yet certified.

@@ -114,14 +114,17 @@
 - Result publishing
 - Student result history
 
-### 9. Basic Fees Management
+### 9. Leave and Academic Request Management
 
-- Semester fee structure
-- Paid and pending fees
-- Payment records
-- Fee receipt generation
-- Pending fee reminders
-- Duplicate payment record prevention
+- Student and faculty leave requests
+- Medical leave requests
+- Bonafide and academic certificate requests
+- Supporting document attachments
+- Admin approval and rejection
+- Decision remarks and request history
+- Pending request cancellation
+- Request status tracking
+- Approval and rejection notifications
 
 ### 10. Notices and Notifications
 
@@ -138,7 +141,7 @@
 - Student dashboard
 - Attendance analytics
 - Academic performance analytics
-- Fees collection summary
+- Leave and academic request summary
 
 ## Technical Requirements
 
@@ -163,6 +166,8 @@
 - GitHub CI/CD
 
 ## Out of Scope
+
+- Fees management and fees analytics
 
 - Hostel management
 - Transport management
