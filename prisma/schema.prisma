@@ -177,3 +177,81 @@ model account_audit {
   target users @relation("audit_target", fields: [target_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   @@index([target_id, created_at], map: "account_audit_target_idx")
 }
+
+
+model departments {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  college_id String @db.Uuid
+  name String
+  code String
+  @@unique([college_id,id])
+  @@unique([college_id,code])
+}
+
+model courses {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  college_id String @db.Uuid
+  name String
+  code String
+  department_id String @db.Uuid
+  @@unique([college_id,id])
+  @@unique([college_id,code])
+}
+
+model academic_years {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  college_id String @db.Uuid
+  name String
+  code String
+  @@unique([college_id,id])
+  @@unique([college_id,code])
+}
+
+model semesters {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  college_id String @db.Uuid
+  name String
+  code String
+  course_id String @db.Uuid
+  year_id String @db.Uuid
+  @@unique([college_id,id])
+  @@unique([college_id,code])
+}
+
+model divisions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  college_id String @db.Uuid
+  name String
+  code String
+  semester_id String @db.Uuid
+  @@unique([college_id,id])
+  @@unique([college_id,code])
+}
+
+model academic_subjects {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  college_id String @db.Uuid
+  name String
+  code String
+  semester_id String @db.Uuid
+  @@unique([college_id,id])
+  @@unique([college_id,code])
+}
+
+model student_profiles {
+ user_id String @id @db.Uuid
+ college_id String @db.Uuid
+ role String @default("student")
+ division_id String @db.Uuid
+ enrollment_number String
+ @@unique([college_id,enrollment_number])
+}
+
+model faculty_profiles {
+ user_id String @id @db.Uuid
+ college_id String @db.Uuid
+ role String @default("faculty")
+ department_id String @db.Uuid
+ employee_number String
+ @@unique([college_id,employee_number])
+}

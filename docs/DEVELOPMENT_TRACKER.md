@@ -201,3 +201,19 @@
 - Production admin bootstrap remains pending.
 - Complete faculty permission testing remains pending.
 - Live database migration remains pending.
+
+## Phase 2-4 - Academic Core Initial Checkpoint
+
+- Eight academic and profile tables added.
+- Academic API routes implemented.
+- Three database migrations verified locally.
+- Prisma validation and generation passed.
+- TypeScript typecheck and build passed.
+- 87 existing API regression checks passed.
+- 13 foundation tests passed.
+- npm audit reported zero vulnerabilities.
+- Dedicated academic API tests remain pending.
+- Faculty subject allocation remains pending.
+- Student class enrollment remains pending.
+- Profile updates and relationship verification remain pending.
+- Live database unchanged.

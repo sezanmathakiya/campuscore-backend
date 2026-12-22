@@ -1,3 +1,4 @@
+import academicRoutes from "./routes/academic.routes.js";
 import accountsRoutes from "./routes/accounts.routes.js";
 import {
     corsMiddleware,
@@ -47,6 +48,7 @@ app.use("/api/dashboard", dashboardRoutes);
 
 
 app.use("/api/accounts", accountsRoutes);
+app.use("/api/academic", academicRoutes);
 app.use("/api", fileRoutes);
 
 
