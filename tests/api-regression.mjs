@@ -168,6 +168,44 @@ try {
 
     await api("GET", "/api/auth/me", 401, "invalid-token");
 
+    // Academic integration: real HTTP requests and local PostgreSQL constraints.
+    const ac = (method, path, status, body, token = adminToken) =>
+        api(method, `/api/academic${path}`, status, token, body);
+    const create = async (path, body) => (await ac("POST", path, 201, body)).item;
+    await ac("GET", "/departments", 401, undefined, null);
+    await ac("GET", "/departments", 403, undefined, ta);
+    await ac("POST", "/departments", 400, {name:"",code:"IT"});
+    const dep = await create("/departments", {name:"Computing",code:"IT"});
+    await ac("POST", "/departments", 409, {name:"Duplicate",code:"IT"});
+    await ac("POST", "/courses", 409, {name:"Invalid",code:"BAD",department_id:randomUUID()});
+    const course = await create("/courses", {name:"MCA",code:"MCA",department_id:dep.id});
+    const year = await create("/academic-years", {name:"2026-27",code:"2026"});
+    const sem = await create("/semesters", {name:"Semester 1",code:"S1",course_id:course.id,year_id:year.id});
+    const div = await create("/divisions", {name:"Division A",code:"A",semester_id:sem.id});
+    const divB = await create("/divisions", {name:"Division B",code:"B",semester_id:sem.id});
+    const sub = await create("/academic-subjects", {name:"Database",code:"DB",semester_id:sem.id});
+    await ac("PATCH", `/departments/${dep.id}`, 204, {name:"Computer Science"});
+    const found = await ac("GET", "/departments?search=Computer", 200);
+    assert.equal(found.items[0].id, dep.id);
+    await ac("GET", "/departments?limit=101", 400);
+    await create("/students", {user_id:a.id,division_id:div.id,enrollment_number:"ST001"});
+    await ac("POST", "/students", 409, {user_id:b.id,division_id:divB.id,enrollment_number:"ST001"});
+    await create("/students", {user_id:b.id,division_id:divB.id,enrollment_number:"ST002"});
+    await ac("PATCH", `/students/${a.id}`, 204, {enrollment_number:"ST003"});
+    const faculty = (await api("POST", "/api/auth/register", 201, adminToken, {username:"Faculty Test",email:`faculty.${suffix}@example.invalid`,password,role:"faculty"})).user;
+    owners.push(faculty.id);
+    await create("/faculties", {user_id:faculty.id,department_id:dep.id,employee_number:"FAC001"});
+    await ac("PATCH", `/faculties/${faculty.id}`, 204, {employee_number:"FAC002"});
+    const cls = await create("/classes", {division_id:div.id,academic_subject_id:sub.id,faculty_id:faculty.id});
+    await ac("POST", "/classes", 409, {division_id:div.id,academic_subject_id:sub.id,faculty_id:faculty.id});
+    await ac("POST", `/classes/${cls.id}/enrollments`, 400, {student_id:b.id});
+    await create(`/classes/${cls.id}/enrollments`, {student_id:a.id});
+    await ac("POST", `/classes/${cls.id}/enrollments`, 409, {student_id:a.id});
+    const enrolled = await ac("GET", `/classes/${cls.id}/enrollments`, 200);
+    assert.equal(enrolled.items.length, 1);
+    assert.equal(enrolled.items[0].student_id, a.id);
+    pass("Academic allocation and enrollment integrity");
+
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
 
