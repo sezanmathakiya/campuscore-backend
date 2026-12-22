@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import jwt from "jsonwebtoken";
 
 function getSecret(): string {
@@ -37,8 +37,9 @@ export function verifyToken(token: string): { id: string; version: number } {
   if (
     typeof decoded === "string" ||
     typeof decoded.sub !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded.sub) ||
     typeof decoded.exp !== "number" ||
-    typeof decoded.version !== "number" || !Number.isSafeInteger(decoded.version)
+    typeof decoded.version !== "number" || !Number.isSafeInteger(decoded.version) || decoded.version < 0
   ) {
     throw new Error("Invalid token");
   }

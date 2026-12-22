@@ -8,7 +8,7 @@ export async function queueAcademicAlerts(now = new Date()) {
  SELECT e.college_id,e.student_id,'student',q.title,q.body,q.kind,q.event_key || ':' || e.student_id::text
  FROM campuscore.enrollments e JOIN campuscore.users u ON u.id=e.student_id AND u.active
  JOIN LATERAL (
- SELECT 'Assignment deadline' AS title, a.title AS body,'assignment' AS kind,'assignment:'||a.id::text||':'||a.due_at::text AS event_key
+ SELECT 'Assignment deadline' AS title, a.title AS body,'assignment' AS kind,'assignment:'||a.id::text||':'||extract(epoch FROM a.due_at)::text AS event_key
  FROM campuscore.assignments a WHERE a.class_id=e.class_id AND a.due_at>${now} AND a.due_at<=${now}::timestamptz+interval '24 hours'
  AND NOT EXISTS(SELECT 1 FROM campuscore.submissions s WHERE s.assignment_id=a.id AND s.student_id=e.student_id)
  UNION ALL

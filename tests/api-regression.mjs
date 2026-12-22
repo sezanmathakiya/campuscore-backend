@@ -688,6 +688,28 @@ try {
     passed++; console.log(`PASS ${passed}: Mock academic email delivery`);
     assert.equal((await deliverAcademicNotifications(async()=>{throw new Error("Duplicate send");},alertNow)).sent,0);
     passed++; console.log(`PASS ${passed}: Academic email repeat prevention`);
+    const protectedResponse = await fetch(base + "/api/auth/me", {headers:{Authorization:`Bearer ${ta}`}});
+    assert.equal(protectedResponse.status,200);
+    assert.equal(protectedResponse.headers.get("cache-control"),"no-store");
+    pass("Authenticated responses prohibit caching");
+    const deniedResponse = await fetch(base + "/api/auth/me");
+    assert.equal(deniedResponse.status,401);
+    assert.equal(deniedResponse.headers.get("cache-control"),"no-store");
+    assert.equal(deniedResponse.headers.get("x-content-type-options"),"nosniff");
+    assert.equal(deniedResponse.headers.get("x-powered-by"),null);
+    pass("Security headers on authentication errors");
+    const jwt = (await import("jsonwebtoken")).default;
+    for (const [subject,version] of [["not-a-uuid",0],[a.id,-1]]) {
+        const invalid = jwt.sign({version},process.env.JWT_SECRET,{subject,expiresIn:"1h",algorithm:"HS256",issuer:"campuscore-api",audience:"campuscore-client"});
+        await api("GET","/api/auth/me",401,invalid);
+    }
+    const badOrigin = await fetch(base + "/api/health",{headers:{Origin:"https://untrusted.example.invalid"}});
+    assert.equal(badOrigin.headers.get("access-control-allow-origin"),null);
+    pass("Untrusted CORS origin receives no access header");
+    await assert.rejects(prisma.$executeRaw`UPDATE campuscore.notifications SET email_attempts=-1 WHERE user_id=${a.id}::uuid`);
+    pass("Database rejects negative notification attempts");
+    await assert.rejects(prisma.$executeRaw`UPDATE campuscore.users SET token_version=-1 WHERE id=${a.id}::uuid`);
+    pass("Database rejects negative token versions");
     console.log(`\nALL ${passed} REGRESSION CHECKS PASSED`);
 
 

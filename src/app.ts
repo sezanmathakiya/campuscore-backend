@@ -29,12 +29,16 @@ import helmet from "helmet";
 export const app = express();
 
 app.disable("x-powered-by");
+app.use(helmet());
+app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 app.use(corsMiddleware);
 app.use("/api", apiLimiter);
 app.use("/api/auth", authLimiter);
 app.use("/api/files", uploadLimiter);
 
-app.use(helmet());
 app.use(express.json({ limit: "100kb" }));
 
 // This endpoint checks the HTTP server only. PostgreSQL comes next.
