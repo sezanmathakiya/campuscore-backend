@@ -25,7 +25,7 @@ const adapter = new PrismaPg(
     idleTimeoutMillis: 30000
   },
   {
-    schema: "studymate"
+    schema: "campuscore"
   }
 );
 

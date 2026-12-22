@@ -1,4 +1,4 @@
-﻿import { prisma } from "../config/database.js";
+import { prisma } from "../config/database.js";
 import { Prisma } from "../generated/prisma/client.js";
 
 export const dashboard = {
@@ -196,7 +196,7 @@ export const dashboard = {
           ) AS day,
           COUNT(*)::int AS created,
           0 AS completed
-        FROM studymate.tasks
+        FROM campuscore.tasks
         WHERE owner_id = ${owner}::uuid
           AND created_at >= ${start}
           AND created_at < ${end}
@@ -211,7 +211,7 @@ export const dashboard = {
           ) AS day,
           0 AS created,
           COUNT(*)::int AS completed
-        FROM studymate.tasks
+        FROM campuscore.tasks
         WHERE owner_id = ${owner}::uuid
           AND status = 'completed'
           AND completed_at >= ${start}
