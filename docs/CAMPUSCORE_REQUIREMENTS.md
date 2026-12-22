@@ -5,7 +5,7 @@
 
 - Project Name: CampusCore
 - Version: 1.0.0
-- Foundation: StudyMate 2.0 Backend
+- Foundation: Existing CampusCore Backend
 - License: MIT
 - Architecture: Modular Monolith
 - Scope: Single College

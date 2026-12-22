@@ -16,7 +16,7 @@ const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
 const bucket = process.env.SUPABASE_STORAGE_BUCKET;
 
-if (!url || !key || bucket !== "study-files") {
+if (!url || !key || bucket !== "campuscore-files") {
     throw new Error("Invalid storage configuration");
 }
 
@@ -158,7 +158,7 @@ router.post("/files", upload.single("file"), async (req, res) => {
                 original_name: file.originalname
                     .replace(/[\x00-\x1F\x7F]/g, "")
                     .slice(0, 255) || "file",
-                url: `supabase://study-files/${objectPath}`,
+                url: `supabase://campuscore-files/${objectPath}`,
                 public_id: objectPath,
                 resource_type: mime.startsWith("image/")
                     ? "image"
@@ -251,7 +251,7 @@ router.get("/files/:id/download", async (req, res) => {
 
     if (
         !validObjectPath(owner, file.public_id) ||
-        file.url !== `supabase://study-files/${file.public_id}`
+        file.url !== `supabase://campuscore-files/${file.public_id}`
     ) {
         res.status(409).json({
             success: false,
@@ -294,7 +294,7 @@ router.delete("/files/:id", async (req, res) => {
 
     if (
         !validObjectPath(owner, file.public_id) ||
-        file.url !== `supabase://study-files/${file.public_id}`
+        file.url !== `supabase://campuscore-files/${file.public_id}`
     ) {
         res.status(409).json({
             success: false,
