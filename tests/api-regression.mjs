@@ -243,6 +243,25 @@ try {
 
 
 
+    const recurringPath = "/api/timetable/lectures/recurring";
+    const recurringStart = new Date(Date.now()+14*86400000);
+    const recurringEnd = new Date(recurringStart.getTime()+7*86400000);
+    const recurring = {class_id:cls.id,classroom_id:room.id,start_date:recurringStart.toISOString().slice(0,10),end_date:recurringEnd.toISOString().slice(0,10),weekdays:[recurringStart.getUTCDay()||7],start_time:"09:00",end_time:"10:00"};
+    await api("POST", recurringPath, 403, ta, recurring);
+    await api("POST", recurringPath, 400, adminToken, {...recurring,end_time:"08:00"});
+    await api("POST", recurringPath, 400, adminToken, {...recurring,weekdays:[1,1]});
+    const series = await api("POST", recurringPath, 201, adminToken, recurring);
+    assert.equal(series.count,2);
+    assert.equal(series.items.length,2);
+    assert.ok(series.items.every(item=>item.starts_at.endsWith("T03:30:00.000Z")));
+    await api("POST", recurringPath, 409, adminToken, recurring);
+    const extended = {...recurring,end_date:new Date(recurringEnd.getTime()+7*86400000).toISOString().slice(0,10)};
+    await api("POST", recurringPath, 409, adminToken, extended);
+    const thirdDate=extended.end_date;
+    const thirdQuery=`/api/timetable/lectures?from=${encodeURIComponent(thirdDate+"T00:00:00Z")}&to=${encodeURIComponent(thirdDate+"T23:59:59Z")}`;
+    assert.equal((await api("GET",thirdQuery,200,ta)).items.length,0);
+    for(const item of series.items)await api("DELETE",`/api/timetable/lectures/${item.id}`,204,adminToken);
+
     const assignmentBody = {class_id:cls.id,title:"SQL practice",description:"Write queries",due_at:from,max_marks:20};
     await api("POST", "/api/assignments", 403, ta, assignmentBody);
     const assignment = (await api("POST", "/api/assignments", 201, adminToken, assignmentBody)).item;

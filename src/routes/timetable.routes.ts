@@ -52,6 +52,31 @@ router.patch("/lectures/:id",requireAdmin,async(req,res,next)=>{try{
  },{isolationLevel:"Serializable"});
  res.status(result.status).json({success:result.status===200,...result});
 }catch(e){next(e);}});
+// Generate a bounded series using ISO weekdays (Monday=1, Sunday=7) in IST.
+router.post("/lectures/recurring",requireAdmin,async(req,res,next)=>{try{
+ const v=z.object({class_id:uuid,classroom_id:uuid,start_date:z.iso.date(),end_date:z.iso.date(),weekdays:z.array(z.number().int().min(1).max(7)).min(1).max(7),start_time:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),end_time:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)}).strict().parse(req.body);
+ const college_id=res.locals.collegeId as string;
+ const first=Date.parse(v.start_date+"T00:00:00Z"),last=Date.parse(v.end_date+"T00:00:00Z");
+ if(last<first||last-first>183*86400000||v.end_time<=v.start_time||new Set(v.weekdays).size!==v.weekdays.length)return res.status(400).json({success:false,message:"Invalid recurring schedule"});
+ const slots:{starts_at:Date;ends_at:Date}[]=[];
+ for(let day=first;day<=last;day+=86400000){
+  const date=new Date(day);if(!v.weekdays.includes(date.getUTCDay()||7))continue;
+  const iso=date.toISOString().slice(0,10);
+  slots.push({starts_at:new Date(iso+"T"+v.start_time+":00+05:30"),ends_at:new Date(iso+"T"+v.end_time+":00+05:30")});
+ }
+ if(!slots.length||slots.length>100||slots[0].starts_at<=new Date())return res.status(400).json({success:false,message:"Select 1 to 100 future lectures"});
+ const result=await prisma.$transaction(async tx=>{
+  const cls=await tx.classes.findFirst({where:{id:v.class_id,college_id}});
+  const room=await tx.classrooms.findFirst({where:{id:v.classroom_id,college_id}});
+  if(!cls||!room||!cls.division_id)return {status:404,message:"Class or classroom not found"};
+  if(await tx.enrollments.count({where:{class_id:cls.id}})>room.capacity)return {status:409,message:"Classroom capacity exceeded"};
+  const conflict=await tx.lectures.findFirst({where:{classes:{college_id},AND:[{OR:[{classroom_id:room.id},{classes:{faculty_id:cls.faculty_id}},{classes:{division_id:cls.division_id}}]},{OR:slots.map(s=>({starts_at:{lt:s.ends_at},ends_at:{gt:s.starts_at}}))}]}});
+  if(conflict)return {status:409,message:"Recurring schedule conflicts with existing lecture"};
+  const items=await tx.lectures.createManyAndReturn({data:slots.map(s=>({...s,class_id:cls.id,classroom_id:room.id}))});
+  return {status:201,items,count:items.length};
+ },{isolationLevel:"Serializable"});
+ res.status(result.status).json({success:result.status===201,...result});
+}catch(e){next(e);}});
 router.get("/lectures",async(req,res,next)=>{try{
  const q=interval.parse(req.query);const role=res.locals.role;
  const items=await prisma.lectures.findMany({where:{starts_at:{lt:new Date(q.to)},ends_at:{gt:new Date(q.from)},classes:{college_id:res.locals.collegeId,...(role==="faculty"?{faculty_id:res.locals.userId}:role==="student"?{enrollments:{some:{student_id:res.locals.userId}}}:{})}},include:{classes:{select:{subject:true,division:true,faculty_id:true}}},orderBy:{starts_at:"asc"}});
