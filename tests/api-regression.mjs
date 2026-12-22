@@ -293,6 +293,16 @@ try {
     await api("GET", `${ep}/results`, 404, tb);
     await api("PUT", `${ep}/marks`, 409, adminToken, {student_id:a.id,marks:20});
 
+    const correction={student_id:a.id,marks:0,absent:true,reason:"Verified absence"};
+    await api("PATCH", `${ep}/correction`,403,ta,correction);
+    await api("PATCH", `${ep}/correction`,400,adminToken,{...correction,marks:1});
+    await api("PATCH", `${ep}/correction`,200,adminToken,correction);
+    assert.equal((await api("GET", `${ep}/results`,200,ta)).items[0].result,"absent");
+    await api("GET", `${ep}/corrections`,403,ta);
+    const history=await api("GET", `${ep}/corrections`,200,adminToken);
+    assert.equal(history.items[0].old_marks,30);
+    await api("PATCH", `${ep}/correction`,409,adminToken,correction);
+    await api("PATCH", `${ep}/correction`,200,adminToken,{...correction,marks:30,absent:false});
     const requestBody = {kind:"leave",reason:"Personal leave",from_date:"2027-01-01",to_date:"2027-01-02"};
     await api("POST", "/api/requests", 403, adminToken, requestBody);
     await api("POST", "/api/requests", 400, ta, {...requestBody,to_date:"2026-01-01"});
