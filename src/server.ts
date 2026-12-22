@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import { app } from "./app.js";
 import {
   connectDatabase,
@@ -6,14 +6,14 @@ import {
 } from "./config/database.js";
 
 const port = Number(process.env.PORT ?? 3001);
-const host = "127.0.0.1";
+const host = process.env.HOST ?? "127.0.0.1";
 
 async function startServer() {
   try {
     await connectDatabase();
 
     const server = app.listen(port, host, () => {
-      console.log("StudyMate API Started");
+      console.log("CampusCore API Started");
       console.log(`Server: http://${host}:${port}`);
       console.log(`Health: http://${host}:${port}/api/health`);
     });

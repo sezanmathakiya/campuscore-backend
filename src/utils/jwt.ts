@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import jwt from "jsonwebtoken";
 
 function getSecret(): string {
@@ -22,16 +22,16 @@ export function generateToken(userId: string) {
     subject: userId,
     expiresIn: "1h",
     algorithm: "HS256",
-    issuer: "studymate-api",
-    audience: "studymate-client"
+    issuer: "campuscore-api",
+    audience: "campuscore-client"
   });
 }
 
 export function verifyToken(token: string): string {
   const decoded = jwt.verify(token, secret, {
     algorithms: ["HS256"],
-    issuer: "studymate-api",
-    audience: "studymate-client"
+    issuer: "campuscore-api",
+    audience: "campuscore-client"
   });
 
   if (

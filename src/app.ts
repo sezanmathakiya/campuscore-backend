@@ -1,4 +1,4 @@
-﻿import {
+import {
     corsMiddleware,
     apiLimiter,
     authLimiter,
@@ -30,7 +30,7 @@ app.use(express.json({ limit: "100kb" }));
 
 // This endpoint checks the HTTP server only. PostgreSQL comes next.
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", service: "StudyMate API" });
+  res.json({ status: "ok", service: "CampusCore API" });
 });
 
 app.use("/api/auth", authRoutes);
