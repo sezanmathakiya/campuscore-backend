@@ -217,3 +217,17 @@
 - Student class enrollment remains pending.
 - Profile updates and relationship verification remain pending.
 - Live database unchanged.
+
+## Phase 2-4 - Academic Allocation Checkpoint
+
+- Faculty subject allocation code added.
+- Student class enrollment code added.
+- Student and faculty profile update code added.
+- Existing classes and enrollments tables reused.
+- Four database migrations passed locally.
+- TypeScript typecheck and build passed.
+- 87 existing API regression checks passed.
+- 13 foundation tests passed.
+- npm audit reported zero vulnerabilities.
+- Dedicated academic integration tests pending.
+- Live database unchanged.

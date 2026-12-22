@@ -100,12 +100,64 @@ router.get("/students",async(req,res,next)=>{try{
  const q=page.parse(req.query);const where={college_id:res.locals.collegeId as string,enrollment_number:{contains:q.search,mode:"insensitive" as const}};
  const [items,total]=await prisma.$transaction([prisma.student_profiles.findMany({where,orderBy:{enrollment_number:"asc"},skip:(q.page-1)*q.limit,take:q.limit}),prisma.student_profiles.count({where})]);res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
  }catch(e){next(e);}});
-router.post("/facultys",async(req,res,next)=>{try{
+router.post(["/facultys", "/faculties"],async(req,res,next)=>{try{
  const data=z.object({user_id:uuid,department_id:uuid,employee_number:z.string().trim().min(1).max(60)}).strict().parse(req.body);
  const item=await prisma.faculty_profiles.create({data:{...data,college_id:res.locals.collegeId as string}});res.status(201).json({success:true,item});
  }catch(e){next(e);}});
-router.get("/facultys",async(req,res,next)=>{try{
+router.get(["/facultys", "/faculties"],async(req,res,next)=>{try{
  const q=page.parse(req.query);const where={college_id:res.locals.collegeId as string,employee_number:{contains:q.search,mode:"insensitive" as const}};
  const [items,total]=await prisma.$transaction([prisma.faculty_profiles.findMany({where,orderBy:{employee_number:"asc"},skip:(q.page-1)*q.limit,take:q.limit}),prisma.faculty_profiles.count({where})]);res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
  }catch(e){next(e);}});
+const number = z.string().trim().min(1).max(60);
+router.patch("/students/:id",async(req,res,next)=>{try{
+ const data=z.object({enrollment_number:number}).strict().parse(req.body);
+ const result=await prisma.student_profiles.updateMany({where:{user_id:uuid.parse(req.params.id),college_id:res.locals.collegeId as string},data});
+ res.status(result.count?204:404).end();
+}catch(e){next(e);}});
+router.patch("/faculties/:id",async(req,res,next)=>{try{
+ const data=z.object({employee_number:number}).strict().parse(req.body);
+ const result=await prisma.faculty_profiles.updateMany({where:{user_id:uuid.parse(req.params.id),college_id:res.locals.collegeId as string},data});
+ res.status(result.count?204:404).end();
+}catch(e){next(e);}});
+router.post("/classes",async(req,res,next)=>{try{
+ const data=z.object({division_id:uuid,academic_subject_id:uuid,faculty_id:uuid}).strict().parse(req.body);
+ const college_id=res.locals.collegeId as string;
+ const item=await prisma.$transaction(async tx=>{
+  const division=await tx.divisions.findFirst({where:{id:data.division_id,college_id}});
+  const subject=await tx.academic_subjects.findFirst({where:{id:data.academic_subject_id,college_id}});
+  const faculty=await tx.faculty_profiles.findFirst({where:{user_id:data.faculty_id,college_id}});
+  if(!division||!subject||!faculty||division.semester_id!==subject.semester_id)return null;
+  const semester=await tx.semesters.findFirst({where:{id:division.semester_id,college_id}});
+  const course=semester&&await tx.courses.findFirst({where:{id:semester.course_id,college_id}});
+  const active=await tx.users.findFirst({where:{id:data.faculty_id,active:true}});
+  if(!semester||!course||course.department_id!==faculty.department_id||!active)return null;
+  return tx.classes.create({data:{...data,college_id,term:semester.code,division:division.code,subject:subject.code}});
+ },{isolationLevel:"Serializable"});
+ if(!item){res.status(400).json({success:false,message:"Invalid academic allocation"});return;}
+ res.status(201).json({success:true,item});
+}catch(e){next(e);}});
+router.get("/classes",async(req,res,next)=>{try{
+ const q=page.parse(req.query);const where={college_id:res.locals.collegeId as string,subject:{contains:q.search,mode:"insensitive" as const}};
+ const [items,total]=await prisma.$transaction([prisma.classes.findMany({where,orderBy:{id:"asc"},skip:(q.page-1)*q.limit,take:q.limit}),prisma.classes.count({where})]);
+ res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
+}catch(e){next(e);}});
+router.post("/classes/:id/enrollments",async(req,res,next)=>{try{
+ const class_id=uuid.parse(req.params.id);const {student_id}=z.object({student_id:uuid}).strict().parse(req.body);const college_id=res.locals.collegeId as string;
+ const item=await prisma.$transaction(async tx=>{
+  const cls=await tx.classes.findFirst({where:{id:class_id,college_id}});
+  const student=await tx.student_profiles.findFirst({where:{user_id:student_id,college_id}});
+  const active=await tx.users.findFirst({where:{id:student_id,active:true}});
+  if(!cls?.division_id||!student||!active||cls.division_id!==student.division_id)return null;
+  return tx.enrollments.create({data:{college_id,class_id,student_id}});
+ },{isolationLevel:"Serializable"});
+ if(!item){res.status(400).json({success:false,message:"Invalid student allocation"});return;}
+ res.status(201).json({success:true,item});
+}catch(e){next(e);}});
+router.get("/classes/:id/enrollments",async(req,res,next)=>{try{
+ const class_id=uuid.parse(req.params.id);const college_id=res.locals.collegeId as string;const q=page.parse(req.query);
+ if(!await prisma.classes.findFirst({where:{id:class_id,college_id}})){res.status(404).end();return;}
+ const where={class_id,college_id};
+ const [items,total]=await prisma.$transaction([prisma.enrollments.findMany({where,orderBy:{student_id:"asc"},skip:(q.page-1)*q.limit,take:q.limit}),prisma.enrollments.count({where})]);
+ res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
+}catch(e){next(e);}});
 export default router;

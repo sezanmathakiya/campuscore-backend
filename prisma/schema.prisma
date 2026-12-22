@@ -23,6 +23,8 @@ model attendance {
 model classes {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   college_id   String        @db.Uuid
+  division_id String? @db.Uuid
+  academic_subject_id String? @db.Uuid
   term         String
   division     String
   subject      String
