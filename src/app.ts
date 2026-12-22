@@ -1,3 +1,4 @@
+import notificationsRoutes from "./routes/notifications.routes.js";
 import requestsRoutes from "./routes/requests.routes.js";
 import examsRoutes from "./routes/exams.routes.js";
 import assignmentsRoutes from "./routes/assignments.routes.js";
@@ -59,6 +60,7 @@ app.use("/api/timetable", timetableRoutes);
 app.use("/api/assignments", assignmentsRoutes);
 app.use("/api/exams", examsRoutes);
 app.use("/api/requests", requestsRoutes);
+app.use("/api/notifications", notificationsRoutes);
 app.use("/api", fileRoutes);
 
 

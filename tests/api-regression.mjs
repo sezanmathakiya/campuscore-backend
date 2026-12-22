@@ -280,6 +280,21 @@ try {
     const cert = (await api("POST", "/api/requests", 201, ta, {kind:"bonafide",reason:"Scholarship"})).item;
     await api("PATCH", `/api/requests/${cert.id}/cancel`, 204, ta);
 
+    const noticeBody={title:"Class notice",body:"Bring notes",division_id:div.id};
+    await api("POST", "/api/notifications/notices", 403, ta, noticeBody);
+    await api("POST", "/api/notifications/notices", 404, adminToken, {...noticeBody,division_id:randomUUID()});
+    assert.equal((await api("POST", "/api/notifications/notices", 201, adminToken, noticeBody)).count,1);
+    const inbox=await api("GET", "/api/notifications?unread=true", 200, ta);
+    assert.equal(inbox.items.length,2);
+    assert.ok(inbox.items.some(x=>x.kind==="request"));
+    const notice=inbox.items.find(x=>x.kind==="notice");
+    assert.equal((await api("GET", "/api/notifications", 200, tb)).items.length,0);
+    await api("PATCH", `/api/notifications/${notice.id}/read`, 404, tb);
+    await api("PATCH", `/api/notifications/${notice.id}/read`, 204, ta);
+    await api("PATCH", `/api/notifications/${notice.id}/read`, 204, ta);
+    assert.equal((await api("GET", "/api/notifications?unread=true", 200, ta)).unread,1);
+    await api("GET", "/api/notifications?limit=101", 400, ta);
+
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
 

@@ -24,7 +24,11 @@ router.get("/",async(req,res)=>{
 router.patch("/:id/decision",requireAdmin,async(req,res)=>{
  const id=uuid.parse(req.params.id);const v=z.object({status:z.enum(["approved","rejected"]),remarks:z.string().trim().min(1).max(5000)}).strict().parse(req.body);
  const where={id,college_id:res.locals.collegeId};
- const result=await prisma.academic_requests.updateMany({where:{...where,status:"pending"},data:{...v,reviewer_id:res.locals.userId,decided_at:new Date()}});
+ const result=await prisma.$transaction(async tx=>{
+  const changed=await tx.academic_requests.updateMany({where:{...where,status:"pending"},data:{...v,reviewer_id:res.locals.userId,decided_at:new Date()}});
+  if(changed.count){const item=await tx.academic_requests.findFirstOrThrow({where});await tx.notifications.create({data:{college_id:item.college_id,user_id:item.user_id,role:item.role,title:"Academic request "+v.status,body:v.remarks,kind:"request"}});}
+  return changed;
+ });
  if(!result.count){const exists=await prisma.academic_requests.findFirst({where});return res.status(exists?409:404).json({success:false,message:exists?"Request already closed":"Request not found"});}
  res.json({success:true,item:await prisma.academic_requests.findFirstOrThrow({where})});
 });

@@ -333,3 +333,16 @@ model academic_requests {
  created_at DateTime @default(now()) @db.Timestamptz(6)
  @@index([college_id,user_id,status], map: "academic_requests_scope")
 }
+
+model notifications {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ college_id String @db.Uuid
+ user_id String @db.Uuid
+ role String
+ title String
+ body String
+ kind String
+ read_at DateTime? @db.Timestamptz(6)
+ created_at DateTime @default(now()) @db.Timestamptz(6)
+ @@index([college_id,user_id,created_at], map: "notifications_inbox")
+}
