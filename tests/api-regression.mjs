@@ -605,6 +605,31 @@ try {
     await api("DELETE", `/api/files/${f.id}`, 204, ta);
     await api("GET", `/api/files/${f.id}`, 404, ta);
 
+    const submissionForm = new FormData();
+    submissionForm.append("file",new Blob([content],{type:"text/plain"}),"assignment.txt");
+    const submittedFile=(await api("POST","/api/files",201,ta,submissionForm)).file;
+    const fileAssignment=(await api("POST","/api/assignments",201,adminToken,{...assignmentBody,title:"File assignment"})).item;
+    const fileSubmissionPath=`/api/assignments/${fileAssignment.id}/submissions`;
+    await api("POST",fileSubmissionPath,400,ta,{});
+    await api("POST",fileSubmissionPath,404,ta,{file_id:(await import("node:crypto")).randomUUID()});
+    await api("POST",fileSubmissionPath,404,tb,{file_id:submittedFile.id});
+    const fileSubmission=(await api("POST",fileSubmissionPath,201,ta,{file_id:submittedFile.id})).item;
+    assert.equal(fileSubmission.file_id,submittedFile.id);
+    assert.equal(fileSubmission.answer,"");
+    const submissionDownload=`/api/assignments/submissions/${fileSubmission.id}/download`;
+    await api("GET",submissionDownload,404,tb);
+    await api("GET",submissionDownload,200,ta);
+    await api("GET",submissionDownload,200,adminToken);
+    const facultyDownload=await api("GET",submissionDownload,200,facultyToken);
+    assert.equal(facultyDownload.expiresIn,300);
+    const submittedContent=await fetch(facultyDownload.url,{signal:AbortSignal.timeout(30000)});
+    assert.equal(submittedContent.status,200);
+    assert.equal(await submittedContent.text(),content);
+    pass("Assignment signed download integrity");
+    await api("DELETE",`/api/files/${submittedFile.id}`,409,ta);
+    await api("GET",`/api/files/${submittedFile.id}`,200,ta);
+    await api("GET",`/api/assignments/submissions/${submission.id}/download`,404,ta);
+
     await api("DELETE", `/api/tasks/${t.id}`, 204, ta);
     await api("GET", `/api/tasks/${t.id}`, 404, ta);
 

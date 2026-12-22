@@ -284,39 +284,25 @@ router.delete("/files/:id", async (req, res) => {
     const owner: string = res.locals.userId;
     const id = z.uuid().parse(req.params.id);
 
-    const file = await prisma.study_files.findUniqueOrThrow({
-        where: owned(owner, id),
-        select: {
-            public_id: true,
-            url: true
-        }
-    });
-
-    if (
-        !validObjectPath(owner, file.public_id) ||
-        file.url !== `supabase://campuscore-files/${file.public_id}`
-    ) {
-        res.status(409).json({
-            success: false,
-            message: "Legacy file requires migration"
+    const outcome = await prisma.$transaction(async tx => {
+        // Lock the referenced row before checking attachments; FK inserts must wait.
+        await tx.$queryRaw`SELECT id FROM campuscore.study_files WHERE owner_id = ${owner}::uuid AND id = ${id}::uuid FOR UPDATE`;
+        const file = await tx.study_files.findUniqueOrThrow({
+            where: owned(owner, id),
+            select: { public_id: true, url: true }
         });
+        if (!validObjectPath(owner, file.public_id) || file.url !== `supabase://campuscore-files/${file.public_id}`) return "legacy";
+        if (await tx.study_materials.count({where:{owner_id:owner,file_id:id}}) ||
+            await tx.submissions.count({where:{student_id:owner,file_id:id}})) return "attached";
+        await tx.study_files.delete({where:owned(owner,id)});
+        const result = await storage.remove([file.public_id]);
+        if (result.error) throw new Error("Storage deletion failed");
+        return "deleted";
+    }, {timeout:60000});
+    if(outcome!=="deleted") {
+        res.status(409).json({success:false,message:outcome==="legacy"?"Legacy file requires migration":"File is attached to academic content"});
         return;
     }
-
-    if (await prisma.study_materials.count({where:{owner_id:owner,file_id:id}})) {
-        res.status(409).json({success:false,message:"File is shared as study material"});
-        return;
-    }
-
-    const result = await storage.remove([file.public_id]);
-
-    if (result.error) {
-        throw new Error("Storage deletion failed");
-    }
-
-    await prisma.study_files.delete({
-        where: owned(owner, id)
-    });
 
     res.status(204).end();
 });

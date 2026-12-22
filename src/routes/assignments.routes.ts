@@ -26,14 +26,24 @@ router.get("/class/:id",async(req,res)=>{
 });
 router.post("/:id/submissions",async(req,res)=>{
  if(res.locals.role!=="student")return fail(res,403,"Students only");
- const id=uuid.parse(req.params.id);const v=z.object({answer:z.string().trim().min(1).max(20000)}).strict().parse(req.body);
+ const id=uuid.parse(req.params.id);const v=z.object({answer:z.string().trim().max(20000).optional(),file_id:uuid.optional()}).strict().refine(v=>!!v.answer||!!v.file_id,{message:"Answer or file required"}).parse(req.body);
  const a=await prisma.assignments.findUnique({where:{id}});if(!a||!await access(res,a.class_id))return fail(res,404,"Assignment not found");
- const item=await prisma.submissions.create({data:{assignment_id:id,class_id:a.class_id,student_id:res.locals.userId,answer:v.answer}});
+ const student_id=res.locals.userId as string;
+ if(v.file_id&&!await prisma.study_files.findFirst({where:{id:v.file_id,owner_id:student_id}}))return fail(res,404,"Owned file not found");
+ const item=await prisma.submissions.create({data:{assignment_id:id,class_id:a.class_id,student_id,answer:v.answer??"",file_id:v.file_id}});
  res.status(201).json({success:true,item:{...item,late:item.submitted_at>a.due_at}});
 });
 router.get("/:id/submissions",async(req,res)=>{
  const id=uuid.parse(req.params.id);const a=await prisma.assignments.findUnique({where:{id}});if(!a||!await access(res,a.class_id))return fail(res,404,"Assignment not found");
  const items=await prisma.submissions.findMany({where:{assignment_id:id,...(res.locals.role==="student"?{student_id:res.locals.userId}:{})},take:500});res.json({success:true,items:items.map(s=>({...s,late:s.submitted_at>a.due_at}))});
+});
+router.get("/submissions/:id/download",async(req,res)=>{
+ const id=uuid.parse(req.params.id);const s=await prisma.submissions.findUnique({where:{id}});
+ if(!s||!s.file_id||!await access(res,s.class_id)||(res.locals.role==="student"&&s.student_id!==res.locals.userId))return fail(res,404,"Submission file not found");
+ const f=await prisma.study_files.findFirstOrThrow({where:{id:s.file_id,owner_id:s.student_id}});
+ const parts=f.public_id.split("/");if(parts.length!==2||parts[0]!==s.student_id||!/^[-a-f0-9]{36}\.(pdf|pptx|docx|txt|jpg|png)$/.test(parts[1]??"")||f.url!==`supabase://campuscore-files/${f.public_id}`)return fail(res,409,"Invalid storage path");
+ const storage=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_SECRET_KEY!,{auth:{persistSession:false,autoRefreshToken:false}}).storage.from("campuscore-files");
+ const result=await storage.createSignedUrl(f.public_id,300,{download:f.original_name});if(result.error)throw new Error("Download failed");res.set("Cache-Control","no-store").json({success:true,url:result.data.signedUrl,expiresIn:300});
 });
 router.patch("/submissions/:id/grade",async(req,res)=>{
  const id=uuid.parse(req.params.id);const v=z.object({marks:z.number().int().min(0),feedback:z.string().max(5000)}).strict().parse(req.body);

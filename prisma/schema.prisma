@@ -114,6 +114,7 @@ model study_files {
   updated_at    DateTime?    @default(now()) @db.Timestamptz(6)
   users         users        @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   task_files    task_files[]
+  submissions   submissions[]
 
   @@unique([owner_id, id])
 }
@@ -282,6 +283,8 @@ model submissions {
  class_id String @db.Uuid
  student_id String @db.Uuid
  answer String
+ file_id String? @db.Uuid
+ study_files study_files? @relation(fields: [student_id, file_id], references: [owner_id, id], onDelete: NoAction, onUpdate: NoAction)
  submitted_at DateTime @default(now()) @db.Timestamptz(6)
  marks Int?
  feedback String?
