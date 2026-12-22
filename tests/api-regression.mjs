@@ -1,0 +1,460 @@
+import "dotenv/config";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+
+const db = new URL(process.env.DATABASE_URL);
+
+assert.equal(process.env.NODE_ENV, "test");
+assert.equal(db.hostname, "127.0.0.1");
+assert.match(db.pathname, /^\/campuscore_regression_\d+$/);
+
+const { prisma, connectDatabase, disconnectDatabase } =
+    await import("../dist/config/database.js");
+
+const appModule = await import("../dist/app.js");
+
+const app = [appModule.app, appModule.default]
+    .find(value => typeof value?.listen === "function");
+
+assert.ok(app, "Express app export not found");
+
+const { findDueReminders, deliverReminder, runReminders } =
+    await import("../dist/services/reminder.service.js");
+
+const { escapeHtml, formatDueDate } =
+    await import("../dist/services/email.service.js");
+
+const { createClient } =
+    await import("@supabase/supabase-js");
+
+const storage = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SECRET_KEY,
+    { auth: { persistSession: false, autoRefreshToken: false } }
+).storage.from("campuscore-files");
+
+let server;
+let base;
+let passed = 0;
+
+const owners = [];
+const password = randomUUID() + "Aa1!";
+const suffix = randomUUID();
+
+function pass(name) {
+    passed++;
+    console.log(`PASS ${passed}: ${name}`);
+}
+
+async function api(method, path, status, token, body) {
+
+    const headers = {};
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    const options = {
+        method,
+        headers,
+        signal: AbortSignal.timeout(30000)
+    };
+
+    if (body instanceof FormData) {
+        options.body = body;
+    } else if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(base + path, options);
+    const text = await response.text();
+
+    assert.equal(
+        response.status,
+        status,
+        `${method} ${path}: ${text.slice(0, 300)}`
+    );
+
+    pass(`${method} ${path} -> ${status}`);
+
+    return text ? JSON.parse(text) : null;
+}
+
+async function register(name) {
+
+    const email = `${name.toLowerCase()}.${suffix}@example.invalid`;
+
+    const result = await api(
+        "POST", "/api/auth/register", 201, null,
+        { username: name, email, password }
+    );
+
+    owners.push(result.user.id);
+
+    assert.equal(result.user.email, email);
+    assert.equal("password_hash" in result.user, false);
+
+    return { email, id: result.user.id };
+}
+
+async function login(user) {
+
+    const result = await api(
+        "POST", "/api/auth/login", 200, null,
+        { email: user.email, password }
+    );
+
+    assert.equal(result.user.id, user.id);
+    assert.equal(result.expiresIn, 3600);
+    assert.ok(result.token);
+
+    return result.token;
+}
+
+try {
+
+    await connectDatabase();
+
+    server = await new Promise((resolve, reject) => {
+        const instance = app.listen(0, "127.0.0.1", () => {
+            resolve(instance);
+        });
+        instance.on("error", reject);
+    });
+
+    base = `http://127.0.0.1:${server.address().port}`;
+
+    await api("GET", "/api/health", 200);
+    await api("GET", "/api/auth/me", 401);
+    await api("GET", "/api/subjects", 401);
+    await api("GET", "/api/tasks", 401);
+    await api("GET", "/api/dashboard", 401);
+    await api("GET", "/api/files", 401);
+    await api("GET", "/missing-test-route", 404);
+
+    await api("POST", "/api/auth/register", 400, null, {
+        username: "x",
+        email: "invalid",
+        password: "123"
+    });
+
+    const a = await register("RegressionA");
+    const b = await register("RegressionB");
+
+    await api("POST", "/api/auth/register", 409, null, {
+        username: "Duplicate",
+        email: a.email,
+        password
+    });
+
+    await api("POST", "/api/auth/login", 401, null, {
+        email: a.email,
+        password: "incorrect-password"
+    });
+
+    const ta = await login(a);
+    const tb = await login(b);
+
+    await api("GET", "/api/auth/me", 401, "invalid-token");
+
+    const profile = await api("GET", "/api/auth/me", 200, ta);
+    assert.equal(profile.user.id, a.id);
+
+    const stored = await prisma.users.findUnique({
+        where: { id: a.id }
+    });
+
+    assert.notEqual(stored.password_hash, password);
+    assert.match(stored.password_hash, /^\$2[aby]\$/);
+    pass("Password stored as bcrypt hash");
+
+    await api("POST", "/api/subjects", 400, ta, {
+        name: ""
+    });
+
+    const { subject: s } = await api(
+        "POST", "/api/subjects", 201, ta,
+        { name: "Database Systems", description: "Test" }
+    );
+
+    const { subject: sb } = await api(
+        "POST", "/api/subjects", 201, tb,
+        { name: "Private Subject" }
+    );
+
+    const list = await api("GET", "/api/subjects", 200, ta);
+
+    assert.equal(list.subjects.length, 1);
+    assert.equal(list.subjects[0].id, s.id);
+
+    await api("GET", `/api/subjects/${s.id}`, 200, ta);
+    await api("GET", `/api/subjects/${s.id}`, 404, tb);
+
+    await api("PATCH", `/api/subjects/${s.id}`, 404, tb, {
+        name: "Unauthorized"
+    });
+
+    await api("DELETE", `/api/subjects/${s.id}`, 404, tb);
+
+    const updated = await api(
+        "PATCH", `/api/subjects/${s.id}`, 200, ta,
+        { name: "Advanced DBMS" }
+    );
+
+    assert.equal(updated.subject.name, "Advanced DBMS");
+
+    await api("PATCH", `/api/subjects/${s.id}`, 400, ta, {});
+    await api("GET", "/api/subjects/invalid-id", 400, ta);
+
+    const due = new Date(Date.now() + 3600000).toISOString();
+
+    await api("POST", "/api/tasks", 400, ta, {
+        subject_id: s.id,
+        title: ""
+    });
+
+    await api("POST", "/api/tasks", 404, ta, {
+        subject_id: sb.id,
+        title: "Cross-owner task"
+    });
+
+    const { task: t } = await api(
+        "POST", "/api/tasks", 201, ta,
+        {
+            subject_id: s.id,
+            title: "Regression SQL",
+            priority: "high",
+            due_date: due
+        }
+    );
+
+    assert.equal(t.status, "pending");
+    assert.equal(t.priority, "high");
+
+    await api("GET", `/api/tasks/${t.id}`, 200, ta);
+    await api("GET", `/api/tasks/${t.id}`, 404, tb);
+
+    await api("PATCH", `/api/tasks/${t.id}`, 404, tb, {
+        title: "Unauthorized"
+    });
+
+    await api("DELETE", `/api/tasks/${t.id}`, 404, tb);
+
+    await api("PATCH", `/api/tasks/${t.id}`, 404, ta, {
+        subject_id: sb.id
+    });
+
+    const filtered = await api(
+        "GET",
+        "/api/tasks?status=pending&priority=high&search=sql&page=1&limit=1&sortBy=title&sortOrder=asc",
+        200, ta
+    );
+
+    assert.equal(filtered.tasks[0].id, t.id);
+    assert.equal(filtered.pagination.total, 1);
+
+    const privateTasks = await api("GET", "/api/tasks", 200, tb);
+    assert.equal(privateTasks.tasks.length, 0);
+
+    await api("GET", "/api/tasks?limit=101", 400, ta);
+
+    await api("DELETE", `/api/subjects/${s.id}`, 409, ta);
+
+    const dashboard = await api("GET", "/api/dashboard", 200, ta);
+
+    assert.equal(dashboard.stats.totalTasks, 1);
+    assert.equal(dashboard.stats.pending, 1);
+
+    const otherDashboard = await api("GET", "/api/dashboard", 200, tb);
+    assert.equal(otherDashboard.stats.totalTasks, 0);
+
+    const progress = await api("GET", "/api/dashboard/subjects", 200, ta);
+    assert.equal(progress.subjects[0].total, 1);
+
+    const activity = await api("GET", "/api/dashboard/activity", 200, ta);
+    assert.equal(activity.activity.length, 7);
+
+    const upcoming = await api("GET", "/api/dashboard/upcoming", 200, ta);
+    assert.ok(upcoming.tasks.some(row => row.id === t.id));
+
+    const reminders = await findDueReminders(new Date(), a.id);
+    const reminder = reminders.find(row => row.id === t.id);
+
+    assert.ok(reminder);
+    pass("Due reminder selection");
+
+    await assert.rejects(
+        deliverReminder(reminder, async () => {
+            throw new Error("Simulated SMTP failure");
+        })
+    );
+
+    const released = await prisma.tasks.findUnique({
+        where: { id: t.id }
+    });
+
+    assert.equal(released.reminder_sent, false);
+    pass("Failed email releases reminder claim");
+
+    let deliveries = 0;
+
+    const sender = async () => {
+        deliveries++;
+        return { accepted: [a.email] };
+    };
+
+    const claims = await Promise.all([
+        deliverReminder(reminder, sender),
+        deliverReminder(reminder, sender)
+    ]);
+
+    assert.equal(deliveries, 1);
+    assert.equal(claims.filter(Boolean).length, 1);
+    pass("Concurrent reminder duplicate prevention");
+
+    const completed = await api(
+        "PATCH", `/api/tasks/${t.id}`, 200, ta,
+        { status: "completed" }
+    );
+
+    assert.ok(completed.task.completed_at);
+
+    const completedStats = await api(
+        "GET", "/api/dashboard", 200, ta
+    );
+
+    assert.equal(completedStats.stats.completionRate, 100);
+
+    const reopened = await api(
+        "PATCH", `/api/tasks/${t.id}`, 200, ta,
+        { status: "pending" }
+    );
+
+    assert.equal(reopened.task.completed_at, null);
+    assert.equal(reopened.task.reminder_sent, false);
+
+    const skipped = await runReminders();
+    assert.equal(skipped.skipped, true);
+
+    assert.equal(escapeHtml("<script>"), "&lt;script&gt;");
+    assert.match(formatDueDate(new Date()), /IST$/);
+    pass("Email formatting and disabled worker");
+
+    const invalidFile = new FormData();
+
+    invalidFile.append(
+        "file",
+        new Blob(["invalid"], { type: "application/x-msdownload" }),
+        "invalid.exe"
+    );
+
+    await api("POST", "/api/files", 415, ta, invalidFile);
+
+    const content = `CampusCore regression ${suffix}`;
+    const form = new FormData();
+
+    form.append(
+        "file",
+        new Blob([content], { type: "text/plain" }),
+        "regression.txt"
+    );
+
+    const { file: f } = await api(
+        "POST", "/api/files", 201, ta, form
+    );
+
+    const files = await api("GET", "/api/files", 200, ta);
+    assert.equal(files.files[0].id, f.id);
+
+    await api("GET", `/api/files/${f.id}`, 200, ta);
+    await api("GET", `/api/files/${f.id}`, 404, tb);
+    await api("DELETE", `/api/files/${f.id}`, 404, tb);
+
+    await api("GET", `/api/files/${f.id}/download`, 404, tb);
+
+    const download = await api(
+        "GET", `/api/files/${f.id}/download`, 200, ta
+    );
+
+    assert.equal(download.expiresIn, 300);
+
+    const downloaded = await fetch(download.url, {
+        signal: AbortSignal.timeout(30000)
+    });
+
+    assert.equal(downloaded.status, 200);
+    assert.equal(await downloaded.text(), content);
+    pass("Signed download content integrity");
+
+    await api("POST", `/api/tasks/${t.id}/files`, 404, tb, {
+        file_id: f.id
+    });
+
+    await api("POST", `/api/tasks/${t.id}/files`, 201, ta, {
+        file_id: f.id
+    });
+
+    await api("POST", `/api/tasks/${t.id}/files`, 409, ta, {
+        file_id: f.id
+    });
+
+    const attachments = await api(
+        "GET", `/api/tasks/${t.id}/files`, 200, ta
+    );
+
+    assert.equal(attachments.files[0].id, f.id);
+
+    await api("GET", `/api/tasks/${t.id}/files`, 404, tb);
+
+    await api(
+        "DELETE", `/api/tasks/${t.id}/files/${f.id}`, 404, tb
+    );
+
+    await api(
+        "DELETE", `/api/tasks/${t.id}/files/${f.id}`, 204, ta
+    );
+
+    await api("DELETE", `/api/files/${f.id}`, 204, ta);
+    await api("GET", `/api/files/${f.id}`, 404, ta);
+
+    await api("DELETE", `/api/tasks/${t.id}`, 204, ta);
+    await api("GET", `/api/tasks/${t.id}`, 404, ta);
+
+    await api("DELETE", `/api/subjects/${s.id}`, 204, ta);
+    await api("DELETE", `/api/subjects/${sb.id}`, 204, tb);
+
+    console.log(`\nALL ${passed} REGRESSION CHECKS PASSED`);
+
+} finally {
+
+    try {
+
+        // Cleanup only random test-user storage folders.
+        for (const owner of owners) {
+
+            const { data, error } = await storage.list(owner);
+
+            if (error) throw error;
+
+            const paths = (data ?? [])
+                .map(file => `${owner}/${file.name}`);
+
+            if (paths.length) {
+                const result = await storage.remove(paths);
+                if (result.error) throw result.error;
+            }
+        }
+
+        console.log("Test storage cleanup completed");
+
+    } finally {
+
+        if (server) {
+            server.closeAllConnections();
+            await new Promise(resolve => server.close(resolve));
+        }
+
+        await disconnectDatabase();
+    }
+}

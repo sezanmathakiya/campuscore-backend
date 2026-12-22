@@ -33,3 +33,6 @@ service-account*.json
 secrets.json
 Thumbs.db
 .DS_Store
+
+# Local AI tooling metadata
+/skills-lock.json

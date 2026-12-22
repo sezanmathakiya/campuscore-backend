@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "reminders": "node dist/jobs/reminder.worker.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:regression": "node tests/api-regression.mjs"
   },
   "keywords": [],
   "author": "",

@@ -13,7 +13,7 @@ url.search = "";
 const adapter = new PrismaPg(
   {
     connectionString: url.toString(),
-    ssl: {
+    ssl: (process.env.NODE_ENV === "test" && url.hostname === "127.0.0.1" && url.pathname.startsWith("/campuscore_regression_")) ? false : {
       ca: fs.readFileSync(
         "./certs/prod-ca-2021.crt",
         "utf8"

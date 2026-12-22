@@ -93,7 +93,7 @@ export async function sendTaskReminder(input: {
         <p>Keep your study schedule on track.</p>
     </div>
     <div style="padding:20px;background:#e2e8f0;text-align:center;color:#475569;font-size:12px">
-        CampusCore 2.0 - Automated task reminder
+        CampusCore 1.0 - Automated task reminder
     </div>
 </div>
 </body>

@@ -171,3 +171,18 @@
 - [ ] Remove unused legacy storage bucket
 - [ ] Archive old project directory
 - [ ] Merge verified foundation into main
+
+## Foundation verification - 2026-12-22
+
+- 74 API regression checks passed.
+- 13 foundation tests passed.
+- TypeScript build and typecheck passed.
+- npm audit reported zero vulnerabilities.
+- Regression database isolated on localhost.
+- SMTP reminder behavior tested using a mock sender.
+- Private storage upload, signed download and deletion verified.
+- Temporary regression storage files cleaned up.
+- Legacy storage bucket removal verified.
+- Old backend folder archival checked.
+- Local skills metadata preserved and ignored.
+- College ERP business modules remain pending.
