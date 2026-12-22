@@ -1,3 +1,4 @@
+import attendanceRoutes from "./routes/attendance.routes.js";
 import academicRoutes from "./routes/academic.routes.js";
 import accountsRoutes from "./routes/accounts.routes.js";
 import {
@@ -49,6 +50,7 @@ app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/academic", academicRoutes);
+app.use("/api/attendance", attendanceRoutes);
 app.use("/api", fileRoutes);
 
 

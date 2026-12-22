@@ -205,6 +205,20 @@ try {
     assert.equal(enrolled.items.length, 1);
     assert.equal(enrolled.items[0].student_id, a.id);
     pass("Academic allocation and enrollment integrity");
+    const lecture = await prisma.lectures.create({data:{class_id:cls.id,starts_at:new Date(Date.now()-7200000),ends_at:new Date(Date.now()-3600000)}});
+    const attendancePath = `/api/attendance/lectures/${lecture.id}`;
+    const records = {records:[{student_id:a.id,present:true}]};
+    await api("POST", attendancePath, 403, ta, records);
+    await api("POST", attendancePath, 400, adminToken, {records:[{student_id:b.id,present:true}]});
+    await api("POST", attendancePath, 400, adminToken, {records:[...records.records,...records.records]});
+    await api("POST", attendancePath, 201, adminToken, records);
+    await api("POST", attendancePath, 409, adminToken, records);
+    const attendanceReport = await api("GET", "/api/attendance/report", 200, ta);
+    assert.equal(attendanceReport.overall[0].percentage,100);
+    const privateReport = await api("GET", "/api/attendance/report", 200, tb);
+    assert.equal(privateReport.overall.length,0);
+    pass("Attendance percentage and student privacy");
+
 
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
