@@ -6,6 +6,8 @@ import {
     verifyEmailConnection
 } from "../services/email.service.js";
 
+import { queueAcademicAlerts, deliverAcademicNotifications } from "../services/academic-notification.service.js";
+
 let stopping = false;
 
 async function main() {
@@ -37,6 +39,10 @@ async function main() {
         try {
             const result = await runReminders();
             console.log("Reminder cycle:", result);
+            if (process.env.ACADEMIC_NOTIFICATIONS_ENABLED === "true" && process.env.NODE_ENV !== "test") {
+                await queueAcademicAlerts();
+                console.log("Academic notification cycle:", await deliverAcademicNotifications());
+            }
         } catch {
             console.error("Reminder cycle failed");
         }

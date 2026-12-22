@@ -675,6 +675,19 @@ try {
     await api("GET", "/api/auth/me", 401, newToken);
     await api("POST", "/api/auth/login", 401, null, {email:b.email,password});
     await api("POST", "/api/auth/login", 200, null, {email:b.email,password:password+"x"});
+    const {queueAcademicAlerts,deliverAcademicNotifications}=await import("../dist/services/academic-notification.service.js");
+    const alertNow=new Date();
+    await queueAcademicAlerts(alertNow);
+    assert.equal(await queueAcademicAlerts(alertNow),0);
+    passed++; console.log(`PASS ${passed}: Academic alert deduplication`);
+    const mockSent=[];
+    const delivery=await deliverAcademicNotifications(async input=>{mockSent.push(input.email);return {accepted:[input.email]};},alertNow);
+    assert.ok(delivery.sent>0);
+    assert.equal(delivery.failed,0);
+    assert.ok(mockSent.every(email=>email.endsWith("@example.invalid")));
+    passed++; console.log(`PASS ${passed}: Mock academic email delivery`);
+    assert.equal((await deliverAcademicNotifications(async()=>{throw new Error("Duplicate send");},alertNow)).sent,0);
+    passed++; console.log(`PASS ${passed}: Academic email repeat prevention`);
     console.log(`\nALL ${passed} REGRESSION CHECKS PASSED`);
 
 

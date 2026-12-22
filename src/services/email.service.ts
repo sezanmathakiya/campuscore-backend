@@ -113,3 +113,7 @@ export async function sendTaskReminder(input: {
         html
     });
 }
+
+export async function sendAcademicNotification(input: {email:string; title:string; body:string}) {
+ return transporter().sendMail({from:process.env.SMTP_FROM,to:input.email,subject:"CampusCore: "+input.title.replace(/[\r\n]/g," "),text:input.body+"\nPlease check your CampusCore dashboard."});
+}

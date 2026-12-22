@@ -136,7 +136,7 @@ router.post("/files", upload.single("file"), async (req, res) => {
     const extension = allowed.get(mime);
     const objectPath = `${owner}/${randomUUID()}.${extension}`;
 
-    const result = await storage.upload(
+    const uploadObject = () => storage.upload(
         objectPath,
         file.buffer,
         {
@@ -145,8 +145,37 @@ router.post("/files", upload.single("file"), async (req, res) => {
         }
     );
 
+    let result = await uploadObject();
+
+    for (let attempt = 1; result.error && attempt < 3; attempt++) {
+        const error = result.error;
+        const status = Number(
+            (error as { statusCode?: string | number }).statusCode
+        );
+
+        const retryable =
+            status === 408 ||
+            status === 429 ||
+            (status >= 500 && status <= 599);
+
+        if (!retryable) break;
+
+        console.warn(
+            "Temporary storage upload failure",
+            { attempt, status }
+        );
+
+        await new Promise(resolve =>
+            setTimeout(resolve, attempt * 2000)
+        );
+
+        result = await uploadObject();
+    }
+
     if (result.error) {
-        throw new Error("Storage upload failed");
+        throw new Error("Storage upload failed", {
+            cause: result.error
+        });
     }
 
     let record;
