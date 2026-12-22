@@ -316,3 +316,20 @@ model exam_marks {
  marks Int
  @@id([exam_id,student_id])
 }
+
+model academic_requests {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ college_id String @db.Uuid
+ user_id String @db.Uuid
+ role String
+ kind String
+ reason String
+ from_date DateTime? @db.Date
+ to_date DateTime? @db.Date
+ status String @default("pending")
+ remarks String?
+ reviewer_id String? @db.Uuid
+ decided_at DateTime? @db.Timestamptz(6)
+ created_at DateTime @default(now()) @db.Timestamptz(6)
+ @@index([college_id,user_id,status], map: "academic_requests_scope")
+}

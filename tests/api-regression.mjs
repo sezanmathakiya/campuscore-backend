@@ -265,6 +265,21 @@ try {
     await api("GET", `${ep}/results`, 404, tb);
     await api("PUT", `${ep}/marks`, 409, adminToken, {student_id:a.id,marks:20});
 
+    const requestBody = {kind:"leave",reason:"Personal leave",from_date:"2027-01-01",to_date:"2027-01-02"};
+    await api("POST", "/api/requests", 403, adminToken, requestBody);
+    await api("POST", "/api/requests", 400, ta, {...requestBody,to_date:"2026-01-01"});
+    const leave = (await api("POST", "/api/requests", 201, ta, requestBody)).item;
+    const rp = `/api/requests/${leave.id}`;
+    assert.equal((await api("GET", "/api/requests", 200, tb)).items.length,0);
+    await api("PATCH", `${rp}/cancel`, 404, tb);
+    await api("PATCH", `${rp}/decision`, 403, ta, {status:"approved",remarks:"OK"});
+    await api("PATCH", `${rp}/decision`, 200, adminToken, {status:"approved",remarks:"OK"});
+    await api("PATCH", `${rp}/decision`, 409, adminToken, {status:"rejected",remarks:"No"});
+    await api("PATCH", `${rp}/cancel`, 409, ta);
+    assert.equal((await api("GET", "/api/requests?status=approved", 200, ta)).items[0].status,"approved");
+    const cert = (await api("POST", "/api/requests", 201, ta, {kind:"bonafide",reason:"Scholarship"})).item;
+    await api("PATCH", `/api/requests/${cert.id}/cancel`, 204, ta);
+
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
 
