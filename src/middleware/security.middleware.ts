@@ -1,4 +1,4 @@
-﻿import cors from "cors";
+import cors from "cors";
 import { rateLimit } from "express-rate-limit";
 
 const origins = (
@@ -45,7 +45,23 @@ export const apiLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 20,
+    limit: () => {
+        if (process.env.NODE_ENV !== "test") return 20;
+
+        try {
+            const url = new URL(process.env.DATABASE_URL ?? "");
+
+            const isolatedRegression =
+                url.protocol === "postgresql:" &&
+                url.hostname === "127.0.0.1" &&
+                url.port === "55432" &&
+                /^\/campuscore_regression_\d+$/.test(url.pathname);
+
+            return isolatedRegression ? 300 : 20;
+        } catch {
+            return 20;
+        }
+    },
     standardHeaders: "draft-7",
     legacyHeaders: false,
     message: {

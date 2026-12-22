@@ -1,3 +1,4 @@
+import erpDashboardRoutes from "./routes/erp-dashboard.routes.js";
 import notificationsRoutes from "./routes/notifications.routes.js";
 import requestsRoutes from "./routes/requests.routes.js";
 import examsRoutes from "./routes/exams.routes.js";
@@ -61,6 +62,7 @@ app.use("/api/assignments", assignmentsRoutes);
 app.use("/api/exams", examsRoutes);
 app.use("/api/requests", requestsRoutes);
 app.use("/api/notifications", notificationsRoutes);
+app.use("/api/erp-dashboard", erpDashboardRoutes);
 app.use("/api", fileRoutes);
 
 

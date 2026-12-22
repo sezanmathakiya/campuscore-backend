@@ -295,6 +295,28 @@ try {
     assert.equal((await api("GET", "/api/notifications?unread=true", 200, ta)).unread,1);
     await api("GET", "/api/notifications?limit=101", 400, ta);
 
+    const dash = "/api/erp-dashboard";
+    await api("GET", `${dash}/admin`, 401);
+    await api("GET", `${dash}/admin`, 403, ta);
+    await api("GET", `${dash}/faculty`, 403, ta);
+    await api("GET", `${dash}/student`, 403, adminToken);
+    const adminDash = await api("GET", `${dash}/admin`, 200, adminToken);
+    assert.equal(adminDash.classCount, 1);
+    const facultyToken = await login(faculty);
+    const facultyDash = await api("GET", `${dash}/faculty`, 200, facultyToken);
+    assert.equal(facultyDash.classCount, 1);
+    assert.equal(facultyDash.pendingGrading, 0);
+    const studentDash = await api("GET", `${dash}/student`, 200, ta);
+    assert.equal(studentDash.attendance.percentage, 100);
+    assert.equal(studentDash.pendingAssignments, 0);
+    assert.equal(studentDash.results[0].marks, 30);
+    assert.equal(studentDash.unread, 1);
+    const emptyDash = await api("GET", `${dash}/student`, 200, tb);
+    assert.equal(emptyDash.classCount, 0);
+    assert.equal(emptyDash.attendance.percentage, null);
+    assert.equal(emptyDash.results.length, 0);
+    pass("ERP dashboard metrics and student privacy");
+
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
 
@@ -572,35 +594,88 @@ try {
     await api("POST", "/api/auth/login", 200, null, {email:b.email,password:password+"x"});
     console.log(`\nALL ${passed} REGRESSION CHECKS PASSED`);
 
+
+} catch (error) {
+
+    console.error("REGRESSION TEST FAILURE:", error);
+    process.exitCode = 1;
+
 } finally {
+
+    async function retryStorage(label, operation) {
+
+        const maxAttempts = 4;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+
+            try {
+
+                const result = await operation();
+
+                if (result.error) throw result.error;
+
+                return result;
+
+            } catch (error) {
+
+                console.error(
+                    `${label}: attempt ${attempt}/${maxAttempts} failed`,
+                    error.message
+                );
+
+                if (attempt === maxAttempts) throw error;
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, attempt * 3000)
+                );
+            }
+        }
+    }
 
     try {
 
         // Cleanup only random test-user storage folders.
         for (const owner of owners) {
 
-            const { data, error } = await storage.list(owner);
+            try {
 
-            if (error) throw error;
+                const { data } = await retryStorage(
+                    "Storage list",
+                    () => storage.list(owner)
+                );
 
-            const paths = (data ?? [])
-                .map(file => `${owner}/${file.name}`);
+                const paths = (data ?? [])
+                    .map(file => `${owner}/${file.name}`);
 
-            if (paths.length) {
-                const result = await storage.remove(paths);
-                if (result.error) throw result.error;
+                if (paths.length) {
+
+                    await retryStorage(
+                        "Storage remove",
+                        () => storage.remove(paths)
+                    );
+                }
+
+                console.log(`Cleanup completed: ${owner}`);
+
+            } catch (error) {
+
+                console.error("STORAGE CLEANUP FAILURE:", owner, error);
+                process.exitCode = 1;
             }
         }
 
-        console.log("Test storage cleanup completed");
-
     } finally {
 
-        if (server) {
-            server.closeAllConnections();
-            await new Promise(resolve => server.close(resolve));
-        }
+        try {
 
-        await disconnectDatabase();
+            if (server) {
+                server.closeAllConnections();
+                await new Promise(resolve => server.close(resolve));
+            }
+
+        } finally {
+
+            await disconnectDatabase();
+        }
     }
 }
