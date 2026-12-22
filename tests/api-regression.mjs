@@ -219,6 +219,20 @@ try {
     assert.equal(privateReport.overall.length,0);
     pass("Attendance percentage and student privacy");
 
+    const room = (await api("POST", "/api/timetable/classrooms", 201, adminToken, {code:"R101",capacity:60})).item;
+    await api("POST", "/api/timetable/classrooms", 403, ta, {code:"R102",capacity:60});
+    await api("POST", "/api/timetable/classrooms", 409, adminToken, {code:"R101",capacity:60});
+    const from = new Date(Date.now()+86400000).toISOString();
+    const to = new Date(Date.now()+90000000).toISOString();
+    const slot = {class_id:cls.id,classroom_id:room.id,starts_at:from,ends_at:to};
+    const scheduled = (await api("POST", "/api/timetable/lectures", 201, adminToken, slot)).item;
+    await api("POST", "/api/timetable/lectures", 409, adminToken, slot);
+    const timetableQuery = `/api/timetable/lectures?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+    assert.equal((await api("GET", timetableQuery, 200, ta)).items.length,1);
+    assert.equal((await api("GET", timetableQuery, 200, tb)).items.length,0);
+    await api("DELETE", `/api/timetable/lectures/${scheduled.id}`, 204, adminToken);
+
+
 
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
