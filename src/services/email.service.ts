@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import nodemailer from "nodemailer";
 
 export function emailConfigured(): boolean {
@@ -78,7 +78,7 @@ export async function sendTaskReminder(input: {
 <body style="margin:0;background:#f1f5f9;font-family:Arial,sans-serif">
 <div style="max-width:560px;margin:24px auto;background:#ffffff;border-radius:12px;overflow:hidden">
     <div style="background:#1e3a8a;color:white;padding:28px">
-        <h1 style="margin:0;font-size:25px">StudyMate</h1>
+        <h1 style="margin:0;font-size:25px">CampusCore</h1>
         <p style="margin-bottom:0">Your study companion</p>
     </div>
     <div style="padding:28px;color:#1e293b">
@@ -89,11 +89,11 @@ export async function sendTaskReminder(input: {
             <p><strong>Task:</strong> ${title}</p>
             <p><strong>Due date:</strong> ${due}</p>
         </div>
-        <p>Please check your StudyMate dashboard.</p>
+        <p>Please check your CampusCore dashboard.</p>
         <p>Keep your study schedule on track.</p>
     </div>
     <div style="padding:20px;background:#e2e8f0;text-align:center;color:#475569;font-size:12px">
-        StudyMate 2.0 - Automated task reminder
+        CampusCore 2.0 - Automated task reminder
     </div>
 </div>
 </body>
@@ -102,13 +102,13 @@ export async function sendTaskReminder(input: {
     return transporter().sendMail({
         from: process.env.SMTP_FROM,
         to: input.email,
-        subject: "StudyMate: Task reminder",
+        subject: "CampusCore: Task reminder",
         text: [
             `Hello ${input.username},`,
             status,
             `Task: ${input.title}`,
             `Due date: ${due}`,
-            "Please check your StudyMate dashboard."
+            "Please check your CampusCore dashboard."
         ].join("\n"),
         html
     });
