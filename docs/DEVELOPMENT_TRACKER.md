@@ -186,3 +186,18 @@
 - Old backend folder archival checked.
 - Local skills metadata preserved and ignored.
 - College ERP business modules remain pending.
+
+## Phase 1 - RBAC Development Checkpoint
+
+- Admin-controlled registration implemented.
+- Public registration blocked.
+- Account activation and deactivation implemented.
+- Password changes and JWT invalidation verified.
+- Account security migration tested locally.
+- 87 API regression checks passed.
+- 13 foundation tests passed.
+- TypeScript build and typecheck passed.
+- npm audit reported zero vulnerabilities.
+- Production admin bootstrap remains pending.
+- Complete faculty permission testing remains pending.
+- Live database migration remains pending.

@@ -1,6 +1,7 @@
 ﻿import { z } from "zod";
 
 export const registerSchema = z.object({
+  role: z.enum(["faculty", "student"]),
   username: z.string()
     .trim()
     .min(3, "Username must contain at least 3 characters")

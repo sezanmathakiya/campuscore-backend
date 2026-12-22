@@ -81,7 +81,7 @@ export async function getProfile(
 
     res.status(200).json({
       success: true,
-      user
+      user: { ...user, role: res.locals.role, college_id: res.locals.collegeId }
     });
 
   } catch {

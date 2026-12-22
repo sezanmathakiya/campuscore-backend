@@ -17,8 +17,8 @@ if (process.env.JWT_EXPIRES_IN !== "1h") {
 
 const secret = getSecret();
 
-export function generateToken(userId: string) {
-  return jwt.sign({}, secret, {
+export function generateToken(userId: string, version: number) {
+  return jwt.sign({ version }, secret, {
     subject: userId,
     expiresIn: "1h",
     algorithm: "HS256",
@@ -27,7 +27,7 @@ export function generateToken(userId: string) {
   });
 }
 
-export function verifyToken(token: string): string {
+export function verifyToken(token: string): { id: string; version: number } {
   const decoded = jwt.verify(token, secret, {
     algorithms: ["HS256"],
     issuer: "campuscore-api",
@@ -37,10 +37,11 @@ export function verifyToken(token: string): string {
   if (
     typeof decoded === "string" ||
     typeof decoded.sub !== "string" ||
-    typeof decoded.exp !== "number"
+    typeof decoded.exp !== "number" ||
+    typeof decoded.version !== "number" || !Number.isSafeInteger(decoded.version)
   ) {
     throw new Error("Invalid token");
   }
 
-  return decoded.sub;
+  return { id: decoded.sub, version: decoded.version };
 }

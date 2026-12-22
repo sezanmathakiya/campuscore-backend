@@ -18,7 +18,7 @@ export async function loginUser(data: LoginInput) {
       id: true,
       username: true,
       email: true,
-      password_hash: true
+      password_hash: true, active: true, token_version: true, memberships: { select: { role: true, college_id: true } }
     }
   });
 
@@ -27,11 +27,11 @@ export async function loginUser(data: LoginInput) {
     user?.password_hash ?? await dummyHash
   );
 
-  if (!user || !validPassword) {
+  if (!user || !validPassword || !user.active || user.memberships.length !== 1) {
     return null;
   }
 
-  const token = generateToken(user.id);
+  const token = generateToken(user.id, user.token_version);
 
   return {
     token,
@@ -39,7 +39,7 @@ export async function loginUser(data: LoginInput) {
     user: {
       id: user.id,
       username: user.username,
-      email: user.email
+      email: user.email, role: user.memberships[0].role, college_id: user.memberships[0].college_id
     }
   };
 }

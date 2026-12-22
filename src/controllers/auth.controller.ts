@@ -22,7 +22,7 @@ export async function register(
   }
 
   try {
-    const user = await registerUser(result.data);
+    const user = await registerUser(result.data, res.locals.userId, res.locals.collegeId);
 
     res.status(201).json({
       success: true,

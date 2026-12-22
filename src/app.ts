@@ -1,3 +1,4 @@
+import accountsRoutes from "./routes/accounts.routes.js";
 import {
     corsMiddleware,
     apiLimiter,
@@ -45,6 +46,7 @@ app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 
+app.use("/api/accounts", accountsRoutes);
 app.use("/api", fileRoutes);
 
 

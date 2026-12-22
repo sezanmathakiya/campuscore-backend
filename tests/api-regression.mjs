@@ -36,6 +36,7 @@ const storage = createClient(
 let server;
 let base;
 let passed = 0;
+let adminToken;
 
 const owners = [];
 const password = randomUUID() + "Aa1!";
@@ -86,8 +87,8 @@ async function register(name) {
     const email = `${name.toLowerCase()}.${suffix}@example.invalid`;
 
     const result = await api(
-        "POST", "/api/auth/register", 201, null,
-        { username: name, email, password }
+        "POST", "/api/auth/register", 201, adminToken,
+        { username: name, email, password, role: "student" }
     );
 
     owners.push(result.user.id);
@@ -133,7 +134,13 @@ try {
     await api("GET", "/api/files", 401);
     await api("GET", "/missing-test-route", 404);
 
-    await api("POST", "/api/auth/register", 400, null, {
+    await api("POST", "/api/auth/register", 401, null, {});
+    const bcrypt = (await import("bcryptjs")).default;
+    const college = await prisma.colleges.create({data:{name:"Regression college"}});
+    const admin = await prisma.users.create({data:{username:"Regression admin",email:`admin.${suffix}@example.invalid`,password_hash:await bcrypt.hash(password,12),active:true}});
+    await prisma.memberships.create({data:{college_id:college.id,user_id:admin.id,role:"admin"}});
+    adminToken = await login(admin);
+    await api("POST", "/api/auth/register", 400, adminToken, {
         username: "x",
         email: "invalid",
         password: "123"
@@ -142,7 +149,8 @@ try {
     const a = await register("RegressionA");
     const b = await register("RegressionB");
 
-    await api("POST", "/api/auth/register", 409, null, {
+    await api("POST", "/api/auth/register", 409, adminToken, {
+        role: "student",
         username: "Duplicate",
         email: a.email,
         password
@@ -155,6 +163,8 @@ try {
 
     const ta = await login(a);
     const tb = await login(b);
+    await api("POST", "/api/auth/register", 403, ta, {});
+    await api("PATCH", `/api/accounts/${b.id}/status`, 403, ta, {active:false});
 
     await api("GET", "/api/auth/me", 401, "invalid-token");
 
@@ -424,6 +434,15 @@ try {
     await api("DELETE", `/api/subjects/${s.id}`, 204, ta);
     await api("DELETE", `/api/subjects/${sb.id}`, 204, tb);
 
+    await api("PATCH", `/api/accounts/${b.id}/status`, 204, adminToken, {active:false});
+    await api("GET", "/api/auth/me", 401, tb);
+    await api("POST", "/api/auth/login", 401, null, {email:b.email,password});
+    await api("PATCH", `/api/accounts/${b.id}/status`, 204, adminToken, {active:true});
+    const newToken = await login(b);
+    await api("PATCH", "/api/accounts/password", 204, newToken, {current:password,password:password+"x"});
+    await api("GET", "/api/auth/me", 401, newToken);
+    await api("POST", "/api/auth/login", 401, null, {email:b.email,password});
+    await api("POST", "/api/auth/login", 200, null, {email:b.email,password:password+"x"});
     console.log(`\nALL ${passed} REGRESSION CHECKS PASSED`);
 
 } finally {
