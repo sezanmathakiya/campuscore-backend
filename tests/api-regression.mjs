@@ -230,6 +230,15 @@ try {
     const timetableQuery = `/api/timetable/lectures?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
     assert.equal((await api("GET", timetableQuery, 200, ta)).items.length,1);
     assert.equal((await api("GET", timetableQuery, 200, tb)).items.length,0);
+    const reschedulePath = `/api/timetable/lectures/${scheduled.id}`;
+    const movedSlot = {classroom_id:room.id,starts_at:new Date(Date.parse(from)+86400000).toISOString(),ends_at:new Date(Date.parse(to)+86400000).toISOString()};
+    await api("PATCH", reschedulePath, 403, ta, movedSlot);
+    await api("PATCH", reschedulePath, 400, adminToken, {...movedSlot,ends_at:movedSlot.starts_at});
+    const blocker = (await api("POST", "/api/timetable/lectures", 201, adminToken, {...movedSlot,class_id:cls.id})).item;
+    await api("PATCH", reschedulePath, 409, adminToken, movedSlot);
+    await api("DELETE", `/api/timetable/lectures/${blocker.id}`, 204, adminToken);
+    assert.equal((await api("PATCH", reschedulePath, 200, adminToken, movedSlot)).item.starts_at,movedSlot.starts_at);
+    assert.equal((await api("GET", timetableQuery, 200, ta)).items.length,0);
     await api("DELETE", `/api/timetable/lectures/${scheduled.id}`, 204, adminToken);
 
 

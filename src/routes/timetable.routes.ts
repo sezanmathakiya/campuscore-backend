@@ -32,6 +32,26 @@ router.post("/lectures",requireAdmin,async(req,res,next)=>{try{
  },{isolationLevel:"Serializable"});
  res.status(result.status).json({success:result.status===201,...result});
 }catch(e){next(e);}});
+// Reschedule only future lectures without recorded attendance.
+router.patch("/lectures/:id",requireAdmin,async(req,res,next)=>{try{
+ const id=uuid.parse(req.params.id);
+ const v=z.object({classroom_id:uuid,starts_at:instant,ends_at:instant}).strict().refine(v=>Date.parse(v.ends_at)>Date.parse(v.starts_at)).parse(req.body);
+ const college_id=res.locals.collegeId as string;
+ const starts_at=new Date(v.starts_at),ends_at=new Date(v.ends_at);
+ if(starts_at<=new Date())return res.status(400).json({success:false,message:"New lecture must be in future"});
+ const result=await prisma.$transaction(async tx=>{
+  const lecture=await tx.lectures.findFirst({where:{id,classes:{college_id}},include:{classes:true}});
+  const room=await tx.classrooms.findFirst({where:{id:v.classroom_id,college_id}});
+  if(!lecture||!room||!lecture.classes.division_id)return {status:404,message:"Lecture or classroom not found"};
+  if(lecture.starts_at<=new Date()||await tx.attendance.count({where:{lecture_id:id}}))return {status:409,message:"Lecture cannot be rescheduled"};
+  if(await tx.enrollments.count({where:{class_id:lecture.class_id}})>room.capacity)return {status:409,message:"Classroom capacity exceeded"};
+  const conflict=await tx.lectures.findFirst({where:{id:{not:id},starts_at:{lt:ends_at},ends_at:{gt:starts_at},classes:{college_id},OR:[{classroom_id:room.id},{classes:{faculty_id:lecture.classes.faculty_id}},{classes:{division_id:lecture.classes.division_id}}]}});
+  if(conflict)return {status:409,message:"Faculty, division or classroom timing conflict"};
+  const item=await tx.lectures.update({where:{id},data:{classroom_id:room.id,starts_at,ends_at}});
+  return {status:200,item};
+ },{isolationLevel:"Serializable"});
+ res.status(result.status).json({success:result.status===200,...result});
+}catch(e){next(e);}});
 router.get("/lectures",async(req,res,next)=>{try{
  const q=interval.parse(req.query);const role=res.locals.role;
  const items=await prisma.lectures.findMany({where:{starts_at:{lt:new Date(q.to)},ends_at:{gt:new Date(q.from)},classes:{college_id:res.locals.collegeId,...(role==="faculty"?{faculty_id:res.locals.userId}:role==="student"?{enrollments:{some:{student_id:res.locals.userId}}}:{})}},include:{classes:{select:{subject:true,division:true,faculty_id:true}}},orderBy:{starts_at:"asc"}});
