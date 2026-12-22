@@ -49,8 +49,8 @@ Checked modules indicate core implementation, not exhaustive testing.
 - [x] Environment configuration verification
 - [x] Requirements review
 - [x] Documentation update
-- [ ] Temporary Supabase storage inventory and cleanup
-- [ ] Local regression database cleanup
+- [x] Temporary Supabase storage inventory; bucket empty
+- [x] Local regression database cleanup
 - [ ] Backend release tag and source backup
 
 ## API Documentation
@@ -101,3 +101,16 @@ Checked modules indicate core implementation, not exhaustive testing.
 
 Core backend regression verified.
 Production readiness is not yet certified.
+
+## Final Cleanup Record
+
+- 32 regression databases inspected.
+- 116 candidate test user IDs inventoried.
+- Supabase storage inventory returned zero files.
+- 31 old local regression databases removed.
+- 31 compressed database backups preserved.
+- Latest verified regression database retained.
+- Six local non-template databases remain.
+- Backup archives and SHA256 checksums verified.
+- Full restoration of cleanup archives not tested.
+- Live database and storage unchanged during cleanup.
