@@ -1,93 +1,67 @@
-# CampusCore ERP
+# CampusCore ERP 1.0
 
-College ERP and Academic Management Backend.
+Single-college academic management REST API, implemented as a TypeScript modular monolith.
 
-## Overview
+## Implemented modules
 
-CampusCore is a single-college ERP backend built
-with a modular monolith architecture.
-
-The project is under active development.
-
-## Technology Stack
-
-- Node.js
-- Express.js
-- TypeScript
-- PostgreSQL
-- Prisma ORM
-- Supabase Storage
-- JWT Authentication
-- bcryptjs
-- Zod
-- Nodemailer
-- Helmet
-- Express Rate Limit
-
-## Existing Backend Capabilities
-
-- Authentication
-- Personal subject management
-- Personal task management
-- Dashboard and analytics
-- File storage
-- Email reminders
-- Security middleware
-- Input validation
-
-## ERP Development Roadmap
-
-| Module | Status |
+| Module | Capabilities |
 | --- | --- |
-| Authentication and RBAC | Partial |
-| Academic Management | Planned |
-| Student Management | Planned |
-| Faculty Management | Planned |
-| Attendance Management | Planned |
-| Timetable Management | Planned |
-| Assignments and Study Materials | Planned |
-| Examination and Results | Planned |
-| Fees Management | Planned |
-| Notices and Notifications | Planned |
-| Role-Based Dashboards | Planned |
+| Accounts | JWT, admin-created accounts, role checks, password changes and account status |
+| Academic structure | Departments, courses, years, semesters, divisions and subjects |
+| Students and faculty | Profiles, class allocation and enrollment |
+| Attendance | Lecture attendance and scoped reports |
+| Timetable | Classrooms, scheduling, rescheduling and recurring lectures |
+| Assignments | Text/file submissions, grading and study materials |
+| Exams | Marks, absent status, publication, corrections and JSON marksheets |
+| Academic requests | Leave, medical leave, certificate requests, attachments and decisions |
+| Notifications | Targeted notices, inbox, academic email delivery |
+| Dashboards | Admin, faculty, student and personal dashboards |
+| Personal productivity | Subjects, tasks, files and email reminders |
 
-## Target User Roles
+Stack: Node.js, Express, TypeScript, PostgreSQL, Prisma, Supabase private storage, Zod, JWT, bcryptjs, Helmet and Nodemailer.
 
-- Admin
-- Faculty
-- Student
+## Setup
 
-## Getting Started
+Use Node.js 24, PostgreSQL 17, a dedicated development database and a private Supabase bucket named `campuscore-files`. Provision an initial college and active admin membership through a trusted database administration process; public admin registration is not supported.
 
-1. Clone the campuscore-backend repository.
-2. Run npm ci.
-3. Configure environment variables and SSL certificate.
-4. Run npx prisma generate.
-5. Run npm run dev.
+```powershell
+npm ci
+Copy-Item .env.example .env
+```
 
-## Available Commands
+Configure DATABASE_URL, JWT_SECRET (at least 64 characters), Supabase URL and secret key, CORS origins, and optional SMTP settings in `.env`. Never commit secrets. The database adapter expects a trusted CA at `certs/prod-ca-2021.crt` outside the isolated loopback regression environment. Obtain the appropriate certificate from your database provider.
 
-| Command | Purpose |
-| --- | --- |
-| npm run dev | Development server |
-| npm run build | Production build |
-| npm run start | Production server |
-| npm run typecheck | TypeScript verification |
+Only after confirming DATABASE_URL points to the intended development database:
 
-## Documentation
+```powershell
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+npm run dev
+```
 
-- docs/CAMPUSCORE_REQUIREMENTS.md
-- docs/DEVELOPMENT_TRACKER.md
+Default HTTP address: `http://127.0.0.1:3001`. Health: `/api/health` (HTTP only).
 
-## Security
+## API documentation
 
-Never commit environment variables, credentials
-or database backups.
+Set `API_DOCS_ENABLED=true` in the development environment and restart the server. Open `http://127.0.0.1:3001/api/docs/`. The OpenAPI 3.0.3 specification is at `/api/docs/openapi.json`. Swagger assets are served locally. Documentation is disabled unless explicitly enabled; keep it disabled on public production deployments.
+
+Use POST `/api/auth/login` with a test account, copy the returned token, and select Authorize in Swagger UI. Tokens expire after 3600 seconds. Authorization is not persisted by the UI. Interactive requests modify the connected database: use test accounts and development data only. Roles and ownership are enforced by the server, not by Swagger. Upload files with multipart field `file` (10 MiB maximum); signed download URLs are short-lived. The specification covers registered business routes, including the legacy faculty alias; some response schemas are intentionally open and validation refinements are described rather than exhaustively encoded.
+
+## Verification
+
+```powershell
+npm run typecheck
+npm run build
+npm test
+npm audit
+```
+
+`npm run test:regression` requires NODE_ENV=test and an isolated PostgreSQL database on 127.0.0.1:55432 named `campuscore_regression_<digits>`, with migrations applied. It uses real Supabase storage for temporary test files; use a dedicated test project where possible. Disable reminder and academic notification workers during tests. Never run regression tests against production data.
+
+## Deployment notes
+
+Build with `npm run build`, start with `npm start`. Configure HOST, PORT, TLS, secrets and CORS for the deployment environment. Back up and verify migrations before production deployment. Run the reminder worker separately only when configured. Production readiness, storage reliability, restore testing and penetration testing are not established by regression tests alone.
 
 ## License
 
-MIT License
-
-## Author
-
-Sezan Mathakiya
+MIT.

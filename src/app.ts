@@ -1,3 +1,4 @@
+import { docsRoutes } from "./docs/routes.js";
 import erpDashboardRoutes from "./routes/erp-dashboard.routes.js";
 import notificationsRoutes from "./routes/notifications.routes.js";
 import requestsRoutes from "./routes/requests.routes.js";
@@ -45,6 +46,10 @@ app.use(express.json({ limit: "100kb" }));
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "CampusCore API" });
 });
+
+if (process.env.API_DOCS_ENABLED === "true") {
+    app.use("/api/docs", docsRoutes);
+}
 
 app.use("/api/auth", authRoutes);
 
