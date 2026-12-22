@@ -293,7 +293,8 @@ router.delete("/files/:id", async (req, res) => {
         });
         if (!validObjectPath(owner, file.public_id) || file.url !== `supabase://campuscore-files/${file.public_id}`) return "legacy";
         if (await tx.study_materials.count({where:{owner_id:owner,file_id:id}}) ||
-            await tx.submissions.count({where:{student_id:owner,file_id:id}})) return "attached";
+            await tx.submissions.count({where:{student_id:owner,file_id:id}}) ||
+            await tx.academic_requests.count({where:{user_id:owner,file_id:id}})) return "attached";
         await tx.study_files.delete({where:owned(owner,id)});
         const result = await storage.remove([file.public_id]);
         if (result.error) throw new Error("Storage deletion failed");

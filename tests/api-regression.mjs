@@ -640,6 +640,26 @@ try {
     await api("GET",`/api/files/${submittedFile.id}`,200,ta);
     await api("GET",`/api/assignments/submissions/${submission.id}/download`,404,ta);
 
+    const requestForm=new FormData();
+    requestForm.append("file",new Blob([content],{type:"text/plain"}),"support.txt");
+    const requestFile=(await api("POST","/api/files",201,ta,requestForm)).file;
+    await api("POST","/api/requests",404,tb,{...requestBody,file_id:requestFile.id});
+    await api("POST","/api/requests",404,ta,{...requestBody,file_id:(await import("node:crypto")).randomUUID()});
+    const attachedRequest=(await api("POST","/api/requests",201,ta,{...requestBody,kind:"medical_leave",file_id:requestFile.id})).item;
+    assert.equal(attachedRequest.file_id,requestFile.id);
+    const requestDownload=`/api/requests/${attachedRequest.id}/download`;
+    await api("GET",requestDownload,404,tb);
+    await api("GET",requestDownload,404,facultyToken);
+    await api("GET",requestDownload,200,ta);
+    const adminRequestDownload=await api("GET",requestDownload,200,adminToken);
+    const requestContent=await fetch(adminRequestDownload.url,{signal:AbortSignal.timeout(30000)});
+    assert.equal(requestContent.status,200);
+    assert.equal(await requestContent.text(),content);
+    pass("Request signed download integrity");
+    await api("DELETE",`/api/files/${requestFile.id}`,409,ta);
+    await api("GET",`/api/requests/${leave.id}/download`,404,adminToken);
+    await api("PATCH",`/api/requests/${attachedRequest.id}/decision`,200,adminToken,{status:"approved",remarks:"Verified"});
+
     await api("DELETE", `/api/tasks/${t.id}`, 204, ta);
     await api("GET", `/api/tasks/${t.id}`, 404, ta);
 

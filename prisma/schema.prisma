@@ -322,6 +322,7 @@ model exam_marks {
 }
 
 model academic_requests {
+ file_id String? @db.Uuid
  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
  college_id String @db.Uuid
  user_id String @db.Uuid
@@ -335,6 +336,7 @@ model academic_requests {
  reviewer_id String? @db.Uuid
  decided_at DateTime? @db.Timestamptz(6)
  created_at DateTime @default(now()) @db.Timestamptz(6)
+ @@index([user_id,file_id], map: "academic_requests_owned_file_idx")
  @@index([college_id,user_id,status], map: "academic_requests_scope")
 }
 
