@@ -13,8 +13,8 @@
 - [x] Verify TypeScript build
 - [ ] Finalize requirements documentation
 - [ ] Finalize development tracker
-- [ ] Review existing database schema
-- [ ] Establish database migration baseline
+- [x] Review existing database schema
+- [x] Establish database migration baseline
 - [ ] Verify existing runtime functionality
 
 ## Phase 1 - Authentication and RBAC
@@ -113,7 +113,7 @@
 - [ ] Authorization testing
 - [ ] Integration testing
 - [ ] Reusable regression test suite
-- [ ] Dependency security audit
+- [x] Dependency security audit
 - [ ] Performance testing
 
 ## Phase 11 - Documentation and Deployment
@@ -134,9 +134,9 @@
 - Source: Prisma transitive dependency
 - Advisory: GHSA-f763-mv98-7rv9
 - Database used by CampusCore: PostgreSQL
-- Status: Open
+- Status: Resolved; mysql2 3.27.0 override and npm audits passed.
 - Decision: Do not force downgrade Prisma.
-- Action: Review compatible security fix before deployment.
+- Action: Monitor future dependency updates.
 
 ### TEST-001 - Regression Test Reproducibility
 
@@ -152,3 +152,22 @@
 ## Frontend Development
 
 - [ ] Start only after backend completion.
+
+## Foundation Verification Update
+
+- [x] CampusCore repository conversion
+- [x] PostgreSQL backup and restore rehearsal
+- [x] Live CampusCore database schema conversion
+- [x] Prisma migration baseline
+- [x] Private CampusCore storage configuration
+- [x] Storage SDK smoke tests
+- [x] mysql2 security override
+- [x] Production and full npm security audits
+- [x] 13 automated foundation configuration tests
+- [x] Production build
+- [x] Database connection verification
+- [ ] Review skills-lock.json
+- [ ] Full API regression and integration tests
+- [ ] Remove unused legacy storage bucket
+- [ ] Archive old project directory
+- [ ] Merge verified foundation into main
