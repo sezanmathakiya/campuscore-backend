@@ -1,3 +1,4 @@
+import assignmentsRoutes from "./routes/assignments.routes.js";
 import timetableRoutes from "./routes/timetable.routes.js";
 import attendanceRoutes from "./routes/attendance.routes.js";
 import academicRoutes from "./routes/academic.routes.js";
@@ -53,6 +54,7 @@ app.use("/api/accounts", accountsRoutes);
 app.use("/api/academic", academicRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/timetable", timetableRoutes);
+app.use("/api/assignments", assignmentsRoutes);
 app.use("/api", fileRoutes);
 
 

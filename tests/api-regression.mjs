@@ -234,6 +234,21 @@ try {
 
 
 
+    const assignmentBody = {class_id:cls.id,title:"SQL practice",description:"Write queries",due_at:from,max_marks:20};
+    await api("POST", "/api/assignments", 403, ta, assignmentBody);
+    const assignment = (await api("POST", "/api/assignments", 201, adminToken, assignmentBody)).item;
+    await api("GET", `/api/assignments/class/${cls.id}`, 404, tb);
+    await api("GET", `/api/assignments/class/${cls.id}`, 200, ta);
+    const submissionPath = `/api/assignments/${assignment.id}/submissions`;
+    await api("POST", submissionPath, 404, tb, {answer:"SQL"});
+    const submission = (await api("POST", submissionPath, 201, ta, {answer:"SELECT 1"})).item;
+    await api("POST", submissionPath, 409, ta, {answer:"SELECT 2"});
+    const gradePath = `/api/assignments/submissions/${submission.id}/grade`;
+    await api("PATCH", gradePath, 403, ta, {marks:20,feedback:"OK"});
+    await api("PATCH", gradePath, 400, adminToken, {marks:21,feedback:"OK"});
+    await api("PATCH", gradePath, 200, adminToken, {marks:19,feedback:"OK"});
+    assert.equal((await api("GET", submissionPath, 200, ta)).items[0].marks,19);
+
     const profile = await api("GET", "/api/auth/me", 200, ta);
     assert.equal(profile.user.id, a.id);
 

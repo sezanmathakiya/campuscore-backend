@@ -303,6 +303,11 @@ router.delete("/files/:id", async (req, res) => {
         return;
     }
 
+    if (await prisma.study_materials.count({where:{owner_id:owner,file_id:id}})) {
+        res.status(409).json({success:false,message:"File is shared as study material"});
+        return;
+    }
+
     const result = await storage.remove([file.public_id]);
 
     if (result.error) {

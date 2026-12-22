@@ -5,6 +5,7 @@ export const allowedFileTypes = new Map([
     ["image/jpeg", "jpg"],
     ["image/png", "png"],
     ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"],
+    ["application/vnd.openxmlformats-officedocument.presentationml.presentation", "pptx"],
     ["text/plain", "txt"]
 ]);
 

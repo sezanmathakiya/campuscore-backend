@@ -266,3 +266,32 @@ model classrooms {
   capacity Int
   @@unique([college_id, code])
 }
+
+model assignments {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ class_id String @db.Uuid
+ title String
+ description String
+ due_at DateTime @db.Timestamptz(6)
+ max_marks Int
+ @@unique([id,class_id])
+}
+model submissions {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ assignment_id String @db.Uuid
+ class_id String @db.Uuid
+ student_id String @db.Uuid
+ answer String
+ submitted_at DateTime @default(now()) @db.Timestamptz(6)
+ marks Int?
+ feedback String?
+ @@unique([assignment_id,student_id])
+}
+model study_materials {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ class_id String @db.Uuid
+ title String
+ owner_id String @db.Uuid
+ file_id String @db.Uuid
+ @@unique([class_id,file_id])
+}
