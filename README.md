@@ -58,6 +58,14 @@ npm audit
 
 `npm run test:regression` requires NODE_ENV=test and an isolated PostgreSQL database on 127.0.0.1:55432 named `campuscore_regression_<digits>`, with migrations applied. It uses real Supabase storage for temporary test files; use a dedicated test project where possible. Disable reminder and academic notification workers during tests. Never run regression tests against production data.
 
+## GitHub Actions
+
+Backend CI runs on pushes and pull requests to main and campuscore-erp-development, and can be dispatched manually. It installs locked dependencies, applies migrations to a disposable PostgreSQL 17 service, generates Prisma Client, checks types, builds, runs foundation tests and audits dependencies. It does not require storage secrets.
+
+Backend integration tests are manually dispatched. Create a GitHub environment named `campuscore-integration`, restrict it to trusted branches, and configure `TEST_SUPABASE_URL` and `TEST_SUPABASE_SECRET_KEY` as environment secrets for a dedicated non-production Supabase project with a private `campuscore-files` bucket. Never use production credentials. The workflow runs the full regression suite against disposable PostgreSQL and real test storage. Failed cleanup may require manual removal of test objects.
+
+Neither workflow deploys production or applies production migrations. Configure required CI status checks in GitHub separately.
+
 ## Deployment notes
 
 Build with `npm run build`, start with `npm start`. Configure HOST, PORT, TLS, secrets and CORS for the deployment environment. Back up and verify migrations before production deployment. Run the reminder worker separately only when configured. Production readiness, storage reliability, restore testing and penetration testing are not established by regression tests alone.

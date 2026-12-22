@@ -1,0 +1,51 @@
+name: Backend CI
+on:
+  push:
+    branches: [main, campuscore-erp-development]
+  pull_request:
+    branches: [main, campuscore-erp-development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: campuscore_test_admin
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: campuscore_regression_1
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U campuscore_test_admin -d campuscore_regression_1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://campuscore_test_admin:ci-only-password@127.0.0.1:55432/campuscore_regression_1?schema=campuscore
+      JWT_EXPIRES_IN: 1h
+      JWT_SECRET: ci-only-not-a-production-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+      REMINDER_ENABLED: 'false'
+      ACADEMIC_NOTIFICATIONS_ENABLED: 'false'
+      API_DOCS_ENABLED: 'false'
+      SUPABASE_STORAGE_BUCKET: campuscore-files
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --include=dev
+      - run: npx prisma migrate deploy --config prisma7.config.ts
+      - run: npx prisma generate --config prisma7.config.ts
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm audit
