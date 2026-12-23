@@ -7,12 +7,16 @@ export async function queueAcademicAlerts(now = new Date()) {
  INSERT INTO campuscore.notifications(college_id,user_id,role,title,body,kind,event_key)
  SELECT e.college_id,e.student_id,'student',q.title,q.body,q.kind,q.event_key || ':' || e.student_id::text
  FROM campuscore.enrollments e JOIN campuscore.users u ON u.id=e.student_id AND u.active
+ JOIN campuscore.classes c ON c.id=e.class_id
+ LEFT JOIN campuscore.divisions d ON d.id=c.division_id
+ LEFT JOIN campuscore.semesters sem ON sem.id=d.semester_id
+ LEFT JOIN campuscore.academic_years y ON y.id=sem.year_id
  JOIN LATERAL (
  SELECT 'Assignment deadline' AS title, a.title AS body,'assignment' AS kind,'assignment:'||a.id::text||':'||extract(epoch FROM a.due_at)::text AS event_key
- FROM campuscore.assignments a WHERE a.class_id=e.class_id AND a.due_at>${now} AND a.due_at<=${now}::timestamptz+interval '24 hours'
+ FROM campuscore.assignments a WHERE a.class_id=e.class_id AND a.archived_at IS NULL AND c.archived_at IS NULL AND y.archived_at IS NULL AND a.due_at>${now} AND a.due_at<=${now}::timestamptz+interval '24 hours'
  AND NOT EXISTS(SELECT 1 FROM campuscore.submissions s WHERE s.assignment_id=a.id AND s.student_id=e.student_id)
  UNION ALL
- SELECT 'Upcoming exam',x.title,'exam','exam:'||x.id::text FROM campuscore.exams x WHERE x.class_id=e.class_id AND x.starts_at>${now} AND x.starts_at<=${now}::timestamptz+interval '7 days'
+ SELECT 'Upcoming exam',x.title,'exam','exam:'||x.id::text FROM campuscore.exams x WHERE x.class_id=e.class_id AND c.archived_at IS NULL AND y.archived_at IS NULL AND x.starts_at>${now} AND x.starts_at<=${now}::timestamptz+interval '7 days'
  UNION ALL
  SELECT 'Result published',x.title,'result','result:'||x.id::text FROM campuscore.exams x WHERE x.class_id=e.class_id AND x.published_at>=${now}::timestamptz-interval '7 days' AND x.published_at<=${now}
  UNION ALL

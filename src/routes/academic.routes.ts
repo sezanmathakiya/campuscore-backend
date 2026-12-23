@@ -139,7 +139,9 @@ router.post("/classes",async(req,res,next)=>{try{
 router.get("/classes",async(req,res,next)=>{try{
  const q=page.parse(req.query);const where={college_id:res.locals.collegeId as string,subject:{contains:q.search,mode:"insensitive" as const}};
  const [items,total]=await prisma.$transaction([prisma.classes.findMany({where,orderBy:{id:"asc"},skip:(q.page-1)*q.limit,take:q.limit}),prisma.classes.count({where})]);
- res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
+ const closed=await prisma.$queryRaw<{id:string}[]>`SELECT c.id FROM campuscore.classes c JOIN campuscore.divisions d ON d.id=c.division_id JOIN campuscore.semesters s ON s.id=d.semester_id JOIN campuscore.academic_years y ON y.id=s.year_id WHERE c.college_id=${res.locals.collegeId}::uuid AND y.archived_at IS NOT NULL`;
+ const blocked=new Set(closed.map(c=>c.id));
+ res.json({success:true,items:items.map(c=>({...c,parent_archived:blocked.has(c.id),effective_archived:!!c.archived_at||blocked.has(c.id)})),pagination:{page:q.page,limit:q.limit,total}});
 }catch(e){next(e);}});
 router.post("/classes/:id/enrollments",async(req,res,next)=>{try{
  const class_id=uuid.parse(req.params.id);const {student_id}=z.object({student_id:uuid}).strict().parse(req.body);const college_id=res.locals.collegeId as string;
@@ -160,4 +162,74 @@ router.get("/classes/:id/enrollments",async(req,res,next)=>{try{
  const [items,total]=await prisma.$transaction([prisma.enrollments.findMany({where,orderBy:{student_id:"asc"},skip:(q.page-1)*q.limit,take:q.limit}),prisma.enrollments.count({where})]);
  res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
 }catch(e){next(e);}});
+router.delete("/departments/:id",async(req,res,next)=>{try{
+ const id=uuid.parse(req.params.id); const college_id=res.locals.collegeId as string;
+ const result=await prisma.departments.deleteMany({where:{id,college_id}});
+ if(!result.count){res.status(404).json({success:false,message:"Record not found"});return;}
+ res.status(204).end();
+}catch(e){
+ if(typeof e==="object"&&e!==null&&"code" in e&&e.code==="P2003"){res.status(409).json({success:false,message:"Cannot delete: record is linked to other academic data"});return;}
+ next(e);
+}});
+router.delete("/courses/:id",async(req,res,next)=>{try{
+ const id=uuid.parse(req.params.id); const college_id=res.locals.collegeId as string;
+ const result=await prisma.courses.deleteMany({where:{id,college_id}});
+ if(!result.count){res.status(404).json({success:false,message:"Record not found"});return;}
+ res.status(204).end();
+}catch(e){
+ if(typeof e==="object"&&e!==null&&"code" in e&&e.code==="P2003"){res.status(409).json({success:false,message:"Cannot delete: record is linked to other academic data"});return;}
+ next(e);
+}});
+router.delete("/semesters/:id",async(req,res,next)=>{try{
+ const id=uuid.parse(req.params.id); const college_id=res.locals.collegeId as string;
+ const result=await prisma.semesters.deleteMany({where:{id,college_id}});
+ if(!result.count){res.status(404).json({success:false,message:"Record not found"});return;}
+ res.status(204).end();
+}catch(e){
+ if(typeof e==="object"&&e!==null&&"code" in e&&e.code==="P2003"){res.status(409).json({success:false,message:"Cannot delete: record is linked to other academic data"});return;}
+ next(e);
+}});
+router.delete("/divisions/:id",async(req,res,next)=>{try{
+ const id=uuid.parse(req.params.id); const college_id=res.locals.collegeId as string;
+ const result=await prisma.divisions.deleteMany({where:{id,college_id}});
+ if(!result.count){res.status(404).json({success:false,message:"Record not found"});return;}
+ res.status(204).end();
+}catch(e){
+ if(typeof e==="object"&&e!==null&&"code" in e&&e.code==="P2003"){res.status(409).json({success:false,message:"Cannot delete: record is linked to other academic data"});return;}
+ next(e);
+}});
+router.delete("/academic-subjects/:id",async(req,res,next)=>{try{
+ const id=uuid.parse(req.params.id); const college_id=res.locals.collegeId as string;
+ const result=await prisma.academic_subjects.deleteMany({where:{id,college_id}});
+ if(!result.count){res.status(404).json({success:false,message:"Record not found"});return;}
+ res.status(204).end();
+}catch(e){
+ if(typeof e==="object"&&e!==null&&"code" in e&&e.code==="P2003"){res.status(409).json({success:false,message:"Cannot delete: record is linked to other academic data"});return;}
+ next(e);
+}});
+
+router.patch("/:resource/:id/archive",async(req,res,next)=>{try{
+ const resource=z.enum(["academic-years","classes"]).parse(req.params.resource);
+ const id=uuid.parse(req.params.id); const {action}=z.object({action:z.enum(["archive","restore"])}).strict().parse(req.body);
+ const college_id=res.locals.collegeId as string; const actor=res.locals.userId as string;
+ const status=await prisma.$transaction(async tx=>{
+ const where={id,college_id};
+ const row=resource==="classes"?await tx.classes.findFirst({where}):await tx.academic_years.findFirst({where});
+ if(!row)return 404;
+ if(Boolean(row.archived_at)===(action==="archive"))return 409;
+ const data={archived_at:action==="archive"?new Date():null};
+ if(resource==="classes")await tx.classes.updateMany({where,data});else await tx.academic_years.updateMany({where,data});
+ await tx.account_audit.create({data:{actor_id:actor,target_id:id,college_id,action:`academic.${resource}.${action}`}});
+ return 204;
+ },{isolationLevel:"Serializable"});
+ res.status(status).end();
+}catch(e){next(e);}});
+router.get("/audit",async(req,res,next)=>{try{
+ const q=page.extend({action:z.string().trim().max(100).default("")}).parse(req.query);
+ const college_id=res.locals.collegeId as string;
+ const where={college_id,action:{contains:q.action,mode:"insensitive" as const},...(q.search?{OR:[{action:{contains:q.search,mode:"insensitive" as const}},...(z.uuid().safeParse(q.search).success?[{actor_id:q.search},{target_id:q.search}]:[])]}:{})};
+ const [items,total]=await prisma.$transaction([prisma.account_audit.findMany({where,orderBy:[{created_at:"desc"},{id:"desc"}],skip:(q.page-1)*q.limit,take:q.limit}),prisma.account_audit.count({where})]);
+ res.json({success:true,items,pagination:{page:q.page,limit:q.limit,total}});
+}catch(e){next(e);}});
+
 export default router;

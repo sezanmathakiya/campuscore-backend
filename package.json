@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "reminders": "node dist/jobs/reminder.worker.js",
     "typecheck": "tsc --noEmit",
-    "test:regression": "node tests/api-regression.mjs"
+    "test:regression": "node tests/api-regression.mjs",
+    "dev:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-local.ps1"
   },
   "keywords": [],
   "author": "",

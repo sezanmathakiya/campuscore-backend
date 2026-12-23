@@ -36,3 +36,14 @@ Thumbs.db
 
 # Local AI tooling metadata
 /skills-lock.json
+backups/
+test-reports/
+test-results/
+playwright-report/
+/scripts/dev-local.ps1
+/tests/final-features.mjs
+/tests/phase20-class-check.mjs
+/tests/phase23-combined-db.mjs
+/tests/playwright-qa-recover.mjs
+/tests/playwright-qa-setup.mjs
+.admin-setup-*.mjs
