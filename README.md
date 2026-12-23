@@ -1,504 +1,223 @@
-# CampusCore ERP
+<div align="center">
 
-### Modern College ERP and Academic Management System
+# CampusCore ERP — Backend
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![Node.js](https://img.shields.io/badge/Node.js-24-green)
-![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)
-![Prisma](https://img.shields.io/badge/Prisma-7-indigo)
+**Education OS · College ERP & Academic Management System**
+
+![Version](https://img.shields.io/badge/version-1.0.0-2563eb)
+![Node.js](https://img.shields.io/badge/Node.js-24-339933)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Backend](https://img.shields.io/badge/backend-verified-success)
 
-CampusCore is a single-college ERP system designed to
-centralize academic administration, faculty operations,
-student activities and institutional communication.
+[Frontend repository](https://github.com/sezanmathakiya/campuscore-frontend) · [Backend repository](https://github.com/sezanmathakiya/campuscore-backend) · [CI workflows](https://github.com/sezanmathakiya/campuscore-backend/actions)
 
-The backend uses a modular monolith architecture,
-REST APIs, role-based authorization, relational
-database integrity and private cloud storage.
+</div>
 
-## Project Status
+<!-- LIVE-DEPLOYMENT-START -->
 
-Backend development milestone completed.
-Frontend development and production deployment pending.
+## Live Deployment
 
-| Metric | Result |
-|---|---:|
-| Backend version | 1.0.0 |
-| Core modules | 11 |
-| Documented API operations | 93 |
-| Documented API paths | 67 |
-| API regression checks passed | 248 |
-| Foundation tests passed | 13 |
-| Database migrations | 14 |
-| Last reported npm vulnerabilities | 0 |
+![Deployment](https://img.shields.io/badge/Deployment-Live-brightgreen)
+![Live Checks](https://img.shields.io/badge/Live_Checks-11%2F11-success)
 
-## Core Backend Modules
-
-### 1. Backend Foundation
-
-- Express REST API architecture
-- TypeScript configuration
-- PostgreSQL database integration
-- Prisma ORM and migrations
-- Centralized error handling
-- Request validation
-- Health check endpoint
-
-### 2. Authentication and Account Management
-
-- User registration and login
-- JWT authentication
-- Password hashing with bcrypt
-- Admin, Faculty and Student roles
-- Account activation and deactivation
-- Password change
-- Token invalidation
-- Account security audit records
-
-### 3. Academic Structure
-
-- Department management
-- Course management
-- Academic year management
-- Semester management
-- Division management
-- Academic subject management
-
-### 4. Student and Faculty Management
-
-- Student and faculty profiles
-- Class allocation
-- Faculty subject allocation
-- Student enrollment
-- Academic relationship validation
-- Assigned class access
-
-### 5. Attendance Management
-
-- Lecture-wise attendance
-- Present and absent records
-- Subject-wise attendance percentage
-- Overall attendance reports
-- Monthly attendance reports
-- Configurable report threshold
-- Low attendance notifications
-- Duplicate attendance prevention
-
-### 6. Timetable Management
-
-- Classroom management
-- Daily and weekly timetable
-- Faculty and classroom conflict detection
-- Classroom capacity validation
-- Lecture cancellation
-- Lecture rescheduling
-- Recurring lecture creation
-- Role-specific timetable access
-
-### 7. Assignments and Study Materials
-
-- Assignment creation and management
-- Text and file-based submissions
-- Submission deadlines
-- Late submission tracking
-- Assignment grading
-- Study material management
-- Secure file downloads
-- Duplicate submission prevention
-
-### 8. Examination and Results
-
-- Internal and semester examinations
-- Examination scheduling
-- Marks entry
-- Absent student handling
-- Result publishing
-- Pass and fail calculation
-- Semester marksheet data
-- Published marks correction history
-- Student result privacy
-
-### 9. Leave and Academic Requests
-
-- Student and faculty leave requests
-- Medical leave requests
-- Bonafide certificate requests
-- Academic certificate requests
-- Supporting document attachments
-- Admin approval and rejection
-- Decision remarks and history
-- Pending request cancellation
-- Request status notifications
-
-### 10. Notices and Notifications
-
-- College-wide announcements
-- Department and division notices
-- Role-targeted notices
-- Personal notification inbox
-- Read and unread tracking
-- Assignment deadline reminders
-- Upcoming examination reminders
-- Published result notifications
-- Low attendance alerts
-- Email delivery tracking
-
-### 11. Role-Based Dashboards
-
-**Admin Dashboard**
-
-- Institutional statistics
-- Academic summaries
-- Attendance overview
-- Examination and assignment summaries
-- Request and notification summaries
-
-**Faculty Dashboard**
-
-- Assigned classes
-- Daily lectures
-- Pending assignment grading
-- Academic requests and notifications
-
-**Student Dashboard**
-
-- Enrolled classes
-- Daily timetable
-- Attendance overview
-- Pending assignments
-- Published results
-- Academic requests
-- Personal study tasks
-
-## Additional Study Management Features
-
-- Personal subject management
-- Task management
-- Task priorities and deadlines
-- Progress tracking
-- File attachments
-- Email reminders
-
-## Technology Stack
-
-| Technology | Purpose |
+| Resource | Link |
 |---|---|
-| Node.js 24 | Runtime |
-| Express 5 | REST API framework |
-| TypeScript 6 | Type-safe development |
-| PostgreSQL 17 | Relational database |
-| Prisma 7 | ORM and migrations |
-| Supabase Storage | Private file storage |
-| JWT | Authentication |
-| bcryptjs | Password hashing |
-| Zod | Request validation |
-| Multer | File uploads |
-| Nodemailer | SMTP integration |
-| Helmet | HTTP security headers |
-| Express Rate Limit | Request rate limiting |
-| Swagger UI | API documentation |
-| GitHub Actions | Continuous integration |
+| Live Application | [Open CampusCore ERP](https://campuscore-frontend-07yo.onrender.com) |
+| Login Page | [CampusCore Login](https://campuscore-frontend-07yo.onrender.com/login) |
+| Backend API | [API Server](https://campuscore-backend-6o0d.onrender.com) |
+| Health Check | [API Health](https://campuscore-backend-6o0d.onrender.com/api/health) |
+| Backend Repository | [Backend Source Code](https://github.com/sezanmathakiya/campuscore-backend/tree/campuscore-erp-development) |
+| Frontend Repository | [Frontend Source Code](https://github.com/sezanmathakiya/campuscore-frontend) |
 
-## System Architecture
+### Deployment Infrastructure
 
-    Admin / Faculty / Student Clients (Planned)
-                        |
-                        v
-                 Express REST API
-                        |
-                        v
-            Authentication and Authorization
-                        |
-                        v
-                 ERP Business Modules
-                   /       |       \
-                  v        v        v
-               Prisma   Supabase   SMTP
-                  |      Storage   Email
-                  v
-              PostgreSQL
-
-The frontend clients are planned.
-The backend API and supporting services are implemented.
-
-## Project Structure
-
-    backend/
-    |-- .github/
-    |   |-- workflows/
-    |-- docs/
-    |-- prisma/
-    |   |-- migrations/
-    |   |-- schema.prisma
-    |-- src/
-    |   |-- config/
-    |   |-- docs/
-    |   |-- jobs/
-    |   |-- routes/
-    |   |-- services/
-    |   |-- utils/
-    |   |-- app.ts
-    |   |-- server.ts
-    |-- tests/
-    |-- .env.example
-    |-- package.json
-    |-- prisma7.config.ts
-    |-- tsconfig.json
-    |-- LICENSE
-    |-- README.md
-
-## API Overview
-
-| API Group | Base Path |
+| Component | Platform |
 |---|---|
-| Health | /api/health |
-| Authentication | /api/auth |
-| Accounts | /api/accounts |
-| Academic | /api/academic |
-| Attendance | /api/attendance |
-| Timetable | /api/timetable |
-| Assignments | /api/assignments |
-| Examinations | /api/exams |
-| Requests | /api/requests |
-| Notifications | /api/notifications |
-| ERP Dashboards | /api/erp-dashboard |
-| Personal Subjects | /api/subjects |
-| Personal Tasks | /api/tasks |
-| Personal Dashboard | /api/dashboard |
-| Files | /api/files |
+| Frontend | Render Static Site |
+| Backend | Render Web Service |
+| Database | Supabase PostgreSQL |
+| File Storage | Supabase Private Storage |
+| Version Control | GitHub |
 
-## API Documentation
+### Final Release Verification
 
-OpenAPI 3.0.3 documentation covers 93 operations
-across 67 API paths.
-
-Enable Swagger in the development environment:
-
-    API_DOCS_ENABLED=true
-
-Swagger UI:
-
-    http://127.0.0.1:3001/api/docs/
-
-OpenAPI specification:
-
-    http://127.0.0.1:3001/api/docs/openapi.json
-
-Documentation is disabled by default.
-Protected endpoints require a valid Bearer token.
-
-## Security
-
-- JWT authentication
-- Role-based authorization
-- College-scoped data access
-- Password hashing
-- Token version validation
-- Account status verification
-- Request validation
-- HTTP security headers
-- API rate limiting
-- CORS configuration
-- Private file storage
-- Time-limited signed download URLs
-- File type and size validation
-- Database integrity constraints
-- Environment secrets excluded from Git
-
-These controls do not constitute an independent
-security audit or production security certification.
-
-## Installation
-
-### Prerequisites
-
-- Node.js 24
-- npm
-- PostgreSQL
-- Supabase project with private storage
-- Git
-- SMTP credentials for email functionality
-
-### Clone Repository
-
-    git clone -b campuscore-erp-development https://github.com/sezanmathakiya/campuscore-backend.git
-    cd campuscore-backend
-
-### Install Dependencies
-
-    npm ci --ignore-scripts --include=dev
-
-### Environment Configuration
-
-Create a local .env file using .env.example.
-
-| Variable | Purpose |
+| Verification | Result |
 |---|---|
-| DATABASE_URL | PostgreSQL connection |
-| JWT_SECRET | Authentication signing secret |
-| JWT_EXPIRES_IN | Token expiration |
-| SUPABASE_URL | Supabase project URL |
-| SUPABASE_SECRET_KEY | Server-side storage credential |
-| SUPABASE_STORAGE_BUCKET | Private campuscore-files bucket |
-| CORS_ORIGINS | Allowed client origins |
-| SMTP_HOST | Email server |
-| SMTP_PORT | SMTP port |
-| SMTP_USER | SMTP username |
-| SMTP_PASS | SMTP password |
-| SMTP_FROM | Sender address |
-| REMINDER_ENABLED | Reminder worker configuration |
-| ACADEMIC_NOTIFICATIONS_ENABLED | Academic notification configuration |
-| API_DOCS_ENABLED | Swagger documentation |
+| Backend regression checks | 290/290 passed |
+| Local browser tests | 27/27 passed |
+| Database migrations | 18 applied |
+| Final live checks | 11/11 passed |
+| SPA routing | Passed |
+| CORS integration | Passed |
+| Admin authentication | Passed |
+| Database connectivity | Passed |
+| Dashboard and logout | Passed |
 
-Refer to .env.example and source configuration
-for the complete environment contract.
+Verified on 23 December 2026.
 
-Never commit actual credentials.
+Free-tier hosting may introduce cold-start delays. Full production load testing and live regression testing of every ERP module have not been completed.
 
-### Database Setup
+<!-- LIVE-DEPLOYMENT-END -->
 
-Use a dedicated development database.
 
-    npx prisma migrate deploy --config prisma7.config.ts
-    npx prisma generate --config prisma7.config.ts
 
-### Start Development Server
+## Overview
 
-    npm run dev
+CampusCore is a single-college academic ERP built as a full-stack learning and portfolio project. Its backend centralizes academic administration, faculty workflows and student services through a modular monolith, REST APIs and a relational database. Three application roles — Admin, Faculty and Student — share one college-scoped system.
 
-Default local API:
+## Implemented modules
 
-    http://127.0.0.1:3001
+| Module | Capabilities |
+| --- | --- |
+| Authentication & accounts | JWT login, bcrypt password hashing, account activation, archive/restore, restricted deletion, password change and administrator-assisted password reset |
+| Academic structure | Departments, courses, academic years, semesters, divisions and subjects; academic year and class archive/restore |
+| People & allocation | Student and faculty profiles, class allocation, enrollment and relationship validation |
+| Attendance | Lecture-wise attendance, corrections, attendance reports and low-attendance alerts |
+| Timetable | Classrooms, daily/weekly schedules, recurring lectures, conflict and capacity checks, cancellation and rescheduling |
+| Assignments | Text/file submissions, deadlines, late tracking, grading, editing, archive/restore and protected deletion |
+| Study materials | Material management, private file access and safe material deletion |
+| Exams & results | Internal/semester exams, marks entry, absent handling, result publication, marksheet data and correction history |
+| Academic requests | Leave, medical, bonafide and academic certificate requests, attachments, approval/rejection and cancellation |
+| Notices & notifications | College, department, division and role targeting; inbox, read status, academic reminders and email delivery tracking |
+| Dashboards & planner | Role-specific summaries, personal subjects, tasks, priorities, deadlines and attachments |
+| Audit & files | Academic/account audit records, file validation and time-limited signed downloads |
 
-### Production Build
+## Architecture
 
-    npm run typecheck
-    npm run build
-    npm start
+```mermaid
+flowchart TD
+    UI[React frontend: Admin / Faculty / Student] --> API[Express REST API]
+    API --> AUTH[JWT authentication and role authorization]
+    AUTH --> MOD[ERP routes and services]
+    MOD --> ORM[Prisma ORM]
+    ORM --> DB[(Supabase PostgreSQL: campuscore schema)]
+    MOD --> STORE[Private Supabase Storage]
+    MOD --> MAIL[SMTP email services]
+```
 
-## Testing and Quality Assurance
+The backend owns authentication and authorization. Supabase provides PostgreSQL and file storage; Supabase Auth is not used for application login.
 
-    npm run typecheck
-    npm run build
-    npm test
-    npm audit
+## Technology stack
 
-Verified backend milestone:
+| Layer | Technologies |
+| --- | --- |
+| Runtime & API | Node.js 24, Express 5, TypeScript 6 |
+| Data | PostgreSQL 17, Prisma 7, pg |
+| Storage & email | Supabase Storage, Multer, Nodemailer |
+| Security & validation | JWT, bcryptjs, Zod, Helmet, express-rate-limit, CORS |
+| Documentation & CI | Swagger UI, OpenAPI, GitHub Actions |
 
-- 248 successful API regression checks
-- 13 successful foundation tests
-- Fresh database migration verification
-- Authentication and authorization testing
-- Academic workflow testing
-- File upload and download testing
-- OpenAPI specification validation
-- Automated GitHub Actions verification
+## Repository structure
 
-Full regression suite:
+```text
+backend/
+├── .github/workflows/     # CI workflows
+├── docs/                  # Project documentation
+├── prisma/
+│   ├── migrations/       # Versioned SQL migrations
+│   └── schema.prisma
+├── src/
+│   ├── config/            # Database configuration
+│   ├── docs/              # API documentation
+│   ├── jobs/              # Background jobs
+│   ├── routes/            # REST endpoints
+│   ├── services/          # Supporting business services
+│   ├── utils/             # Shared utilities
+│   ├── app.ts
+│   └── server.ts
+├── tests/                 # Tracked backend tests
+├── prisma7.config.ts
+└── package.json
+```
 
-    npm run test:regression
+## Getting started
 
-The regression suite requires its designated isolated
-local PostgreSQL test database and test configuration.
+Requires Node.js 24, npm, Git, a dedicated development PostgreSQL database and a separate private Supabase test bucket for file workflows. SMTP credentials are needed for actual email delivery.
 
-Use dedicated test storage for future integration tests.
-Never run destructive tests against production resources.
+```bash
+git clone -b campuscore-erp-development https://github.com/sezanmathakiya/campuscore-backend.git
+cd campuscore-backend
+npm ci --ignore-scripts --include=dev
+```
 
-## Continuous Integration
+Create `.env` from `.env.example` and configure your own values. Never reuse the live project credentials for development tests.
 
-GitHub Actions provides automated:
+| Environment variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection targeting the `campuscore` schema |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Private signing secret (at least 64 characters) and token lifetime |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Server-side storage connection |
+| `SUPABASE_STORAGE_BUCKET` | Private bucket, e.g. `campuscore-files` |
+| `PORT`, `NODE_ENV`, `CORS_ORIGINS` | Runtime and allowed frontend origins |
+| `MAX_FILE_SIZE_MB` | Upload size limit |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Email configuration |
+| `REMINDER_ENABLED`, `REMINDER_INTERVAL_MS`, `ACADEMIC_NOTIFICATIONS_ENABLED` | Background notification settings |
+| `API_DOCS_ENABLED` | API documentation switch |
 
-- Dependency installation
-- PostgreSQL service initialization
-- Database migrations
-- Prisma client generation
-- TypeScript verification
-- Backend build
-- Foundation tests
-- Dependency auditing
+Refer to `.env.example` and source configuration for validation requirements. Use a trusted CA for cloud database TLS; do not disable certificate verification.
 
-A separate manual integration workflow is included.
-Dedicated cloud integration execution remains pending.
+After confirming the connection targets your **development database**:
 
-Automated production deployment is not configured.
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+npm run dev
+```
 
-## Release Information
+Local API: `http://127.0.0.1:3001/api`. A college and initial administrator must be provisioned separately before role-based login can work. No default production password is distributed.
 
-| Field | Value |
-|---|---|
-| Version | 1.0.0 |
-| Release date | 22 December 2026 |
-| Backend milestone commit | dc9c250 |
-| Git tag | campuscore-backend-v1.0.0 |
-| Development branch | campuscore-erp-development |
+## REST API
 
-The release tag identifies the verified backend
-milestone. Documentation may be updated afterward.
+| Domain | Base paths (under `/api`) |
+| --- | --- |
+| Health & identity | `/health`, `/auth`, `/accounts` |
+| Academic operations | `/academic`, `/attendance`, `/timetable` |
+| Learning & assessment | `/assignments`, `/exams` |
+| Communication | `/requests`, `/notifications` |
+| Dashboards & personal planner | `/erp-dashboard`, `/dashboard`, `/subjects`, `/tasks` |
+| File management | `/files` |
 
-## Development Roadmap
+Enable `API_DOCS_ENABLED=true` in a development environment to access Swagger UI at `/api/docs/` and the specification at `/api/docs/openapi.json`. Protected routes require a Bearer token. Consult the route source for the latest lifecycle operations.
 
-- [x] Backend foundation
-- [x] Authentication and role management
-- [x] Academic structure
-- [x] Student and faculty management
-- [x] Attendance management
-- [x] Timetable management
-- [x] Assignments and study materials
-- [x] Examination and results
-- [x] Leave and academic requests
-- [x] Notices and notifications
-- [x] Role-based dashboards
-- [x] Advanced backend development
-- [x] Backend milestone verification
-- [ ] Frontend architecture and UI design
-- [ ] Admin panel
-- [ ] Faculty panel
-- [ ] Student panel
-- [ ] Full-stack integration
-- [ ] Complete system testing
-- [ ] Production deployment
+## Security design
 
-## Known Limitations
+- JWT signature and token-version validation; bcrypt password hashes and active-account checks.
+- Server-side role authorization and college-scoped data access.
+- Zod validation, HTTP security headers, rate limiting and CORS restrictions.
+- Relational constraints and database guards for academic lifecycle integrity.
+- Private storage, validated uploads and expiring signed download URLs.
+- Environment secrets excluded from the repository.
 
-The backend milestone is not a production-readiness
-certification.
+## Testing & release status
 
-Remaining work:
+| Verification milestone | Last recorded result (23 Dec 2026) |
+| --- | --- |
+| Foundation, ERP, account and class regression checks | 290 passed |
+| Additional final-feature API groups | 3 passed |
+| Full-stack Chromium Playwright tests | 27 passed |
+| Database migrations | 18 applied and verified |
+| Dependency audit | 0 reported vulnerabilities |
+| Production database admin login | Login, logout and re-login verified locally and on the deployed application |
 
-- Actual SMTP delivery verification
-- Dedicated cloud integration testing
-- Load and performance testing
-- Full backup restoration testing
-- Persistent attendance threshold configuration
-- Attendance correction workflows
-- Expanded audit logging
-- Authenticated Swagger browser testing
-- Production database migration and deployment
+```bash
+npm run typecheck
+npm run build
+npm test
+npm audit
+```
 
-## Project Scope
+`npm run test:regression` requires its designated isolated PostgreSQL test environment. Never run destructive regression tests against live data or shared production storage. Some final QA scripts and browser tests were retained locally and are not included in the public release. GitHub Actions provides CI; the latest remote CI result is not asserted here.
 
-CampusCore focuses on single-college academic ERP.
+## Scope & limitations
 
-Fees, hostel, transport, library, payroll, inventory,
-biometric attendance, payment gateways, parent portals,
-placement management and multi-college SaaS functionality
-are outside the current scope.
-
-## Author
-
-**Sezan Mathakiya**
-
-Backend Developer | MCA Student
-
-GitHub: https://github.com/sezanmathakiya
+The application source and production database setup are complete for the current learning-project scope. Backend and frontend are deployed on Render, with core live workflows verified. Real SMTP delivery, production load testing, full security certification and advanced database permission hardening are not claimed. Self-service forgotten-password recovery and developer admin recovery tooling are not implemented. Fees, hostel, transport, library, payroll, inventory, payments, parent portals, placement and multi-college SaaS are outside scope.
 
 ## License
 
-Licensed under the MIT License.
-See the LICENSE file for details.
+[MIT License](LICENSE).
 
 ---
 
-CampusCore ERP - Centralized Academic Management.
+**Owner — Sezan Mathakiya**
+[GitHub profile](https://github.com/sezanmathakiya)
